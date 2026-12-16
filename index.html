@@ -41,25 +41,24 @@
   .clefdot { fill: var(--line); }
   .acc { stroke: var(--line); fill: none; stroke-linecap: round; }
   .timesig { fill: var(--line); font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 21px; text-anchor: middle; }
-  .note { fill: var(--line); }
-  .note .stem { stroke: var(--line); stroke-width: 1.3; }
-  .note.done { fill: var(--ok); } .note.done .stem { stroke: var(--ok); }
-  .note.done.missed { fill: var(--warn); } .note.done.missed .stem { stroke: var(--warn); }
-  .note.ng { fill: var(--ng); } .note.ng .stem { stroke: var(--ng); }
-  .note.wrong { fill: var(--ng); } .note.wrong .stem { stroke: var(--ng); }
-  .note.ghost { fill: var(--ok); opacity: .55; } .note.ghost .stem { stroke: var(--ok); }
-  .note.given { fill: var(--muted); } .note.given .stem { stroke: var(--muted); }
-  .whole { fill: none; stroke: var(--line); stroke-width: 2.2; }
-  .whole.done { stroke: var(--ok); } .whole.done.missed { stroke: var(--warn); }
-  .whole.ng { stroke: var(--ng); } .whole.wrong { stroke: var(--ng); }
-  .whole.ghost { stroke: var(--ok); opacity: .55; } .whole.given { stroke: var(--muted); }
+  /* 音符は color で状態を表し、玉・棒・旗・付点はすべて currentColor で塗る */
+  .note { color: var(--line); fill: currentColor; }
+  .note .stem { stroke: currentColor; stroke-width: 1.3; }
+  .note .hollow { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .note .hollow.w { stroke-width: 2.2; }
+  .note .accidental { fill: none; stroke: currentColor; stroke-linecap: round; }
+  .note.done { color: var(--ok); }
+  .note.done.missed { color: var(--warn); }
+  .note.ng, .note.wrong { color: var(--ng); }
+  .note.ghost { color: var(--ok); opacity: .55; }
+  .note.given { color: var(--muted); }
   .ledger { stroke: var(--line); stroke-width: 1; }
   .cursor { fill: var(--accent); opacity: .13; }
   .slot-dot { fill: var(--muted); opacity: .6; }
   .answer { font-size: 9px; fill: var(--ok); text-anchor: middle; font-weight: 600; }
   .answer.miss { fill: var(--ng); font-weight: 800; }
   .chord-name { font-size: 15px; fill: var(--fg); text-anchor: middle; font-weight: 700; }
-  .chord-name.hidden-name { fill: var(--muted); }
+  .inv-name { font-size: 8.5px; fill: var(--muted); text-anchor: middle; }
   .mark { font-size: 11px; text-anchor: middle; font-weight: 800; }
   .mark.ok { fill: var(--ok); } .mark.ng { fill: var(--ng); }
   .shake { animation: shake .25s; }
@@ -188,6 +187,12 @@
           <button data-v="all">ぜんぶ</button>
         </span>
       </div>
+      <div><span class="label">形</span>
+        <span class="seg" id="cInvSeg">
+          <button data-v="root" class="on">基本形のみ</button>
+          <button data-v="inv">転回形も</button>
+        </span>
+      </div>
       <button class="primary" id="cStartBtn">スタート (Enter)</button>
     </div>
     <div class="status">
@@ -209,15 +214,35 @@
           <button data-v="8">8小節</button>
         </span>
       </div>
+      <div><span class="label">リズム</span>
+        <span class="seg" id="dRhythmSeg">
+          <button data-v="q" class="on">4分音符</button>
+          <button data-v="h">2分まじり</button>
+          <button data-v="d">付点まじり</button>
+        </span>
+      </div>
       <div><span class="label">調</span>
+        <span class="seg" id="dScaleSeg">
+          <button data-v="major" class="on">長調</button>
+          <button data-v="minor">短調</button>
+        </span>
         <span class="seg" id="dKeySeg">
-          <button data-v="C" class="on">ハ長調</button>
-          <button data-v="G">ト長調</button>
-          <button data-v="F">ヘ長調</button>
-          <button data-v="D">ニ長調</button>
-          <button data-v="Bb">変ロ長調</button>
-          <button data-v="A">イ長調</button>
-          <button data-v="Eb">変ホ長調</button>
+          <button data-v="C" class="on">ハ</button>
+          <button data-v="G">ト</button>
+          <button data-v="F">ヘ</button>
+          <button data-v="D">ニ</button>
+          <button data-v="Bb">変ロ</button>
+          <button data-v="A">イ</button>
+          <button data-v="Eb">変ホ</button>
+          <button data-v="random">ランダム</button>
+        </span>
+        <span class="seg" id="dMinorKeySeg" hidden>
+          <button data-v="Am" class="on">イ</button>
+          <button data-v="Em">ホ</button>
+          <button data-v="Dm">ニ</button>
+          <button data-v="Bm">ロ</button>
+          <button data-v="Gm">ト</button>
+          <button data-v="Cm">ハ</button>
           <button data-v="random">ランダム</button>
         </span>
       </div>
@@ -284,8 +309,8 @@
     <p id="romajiGuide">ローマ字で入力します:
       <kbd>si</kbd>/<kbd>shi</kbd>/<kbd>ti</kbd> シ　<kbd>so</kbd> ソ　<kbd>do</kbd> ド　<kbd>fa</kbd> ファ　<kbd>mi</kbd> ミ　<kbd>ra</kbd>/<kbd>la</kbd> ラ　<kbd>re</kbd> レ</p>
     <p data-help="fudoku">蛇モードは、隣り合う音から「蛇の幅」で選んだ度数の音で上下に連なって出題されます(固定はその度数だけ、「〜まで」は2度からその度数まで)。ハ音記号は、ドの位置がアルト(第3線)・テノール(第4線)・ソプラノ(第1線)になります。<kbd>Esc</kbd> で中断します。</p>
-    <p data-help="chord" hidden>ハ長調の和音が10個出題されます。和音の音を<b>根音から上へ順に</b>入力してください(例: C → ド・ミ・ソ、G7 → ソ・シ・レ・ファ)。「楽譜を見て」は五線に書かれた和音を下から読みます。主要三和音は C・F・G・G7(I・IV・V・V7)です。</p>
-    <p data-help="choon" hidden>スタートすると、まず調の和音(I–IV–V7–I)が鳴り、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは4分音符で、最後は全音符です。</p>
+    <p data-help="chord" hidden>ハ長調の和音が10個出題されます。和音の音を<b>下の音から順に</b>入力してください(例: C → ド・ミ・ソ、G7 → ソ・シ・レ・ファ)。「転回形も」にすると C/E(第1転回形 → ミ・ソ・ド)のように最低音が / のあとに書かれた和音も出ます。「楽譜を見て」は五線に書かれた和音を下から読みます。主要三和音は C・F・G・G7(I・IV・V・V7)です。</p>
+    <p data-help="choon" hidden>スタートすると、まず調の和音(長調 I–IV–V7–I、短調 i–iv–V7–i)が鳴り、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは「4分音符」「2分まじり」「付点まじり」から選べ、最後は全音符です(リズムは書いた音に自動で付きます)。短調は和声的短音階で、導音には臨時記号が付きます。</p>
   </div>
 </main>
 
@@ -403,18 +428,44 @@ function drawLedgers(g, top, x, pos) {
   for (let lp = -2; lp >= pos; lp -= 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yAt(top, lp), y2: yAt(top, lp) }, g);
   for (let lp = 10; lp <= pos; lp += 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yAt(top, lp), y2: yAt(top, lp) }, g);
 }
-function drawQuarter(g, top, x, pos, cls = '') {
+// 音符: dur は拍数(4=全音符, 3=付点2分, 2=2分, 1.5=付点4分, 1=4分, 0.5=8分)
+// accidental: '#' / 'b' / 'n'(ナチュラル)を音符の左に付ける
+function drawNote(g, top, x, pos, dur = 1, cls = '', accidental = null) {
   const y = yAt(top, pos);
   const ng = el('g', { class: ('note ' + cls).trim() }, g);
-  el('ellipse', { cx: x, cy: y, rx: 6.4, ry: 4.6, transform: `rotate(-20 ${x} ${y})` }, ng);
-  const up = pos < 4;
-  const sx = up ? x + 5.6 : x - 5.6;
-  el('line', { class: 'stem', x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: y + (up ? -33 : 33) }, ng);
+  const hollow = dur >= 2;
+  el('ellipse', { class: hollow ? (dur === 4 ? 'hollow w' : 'hollow') : '', cx: x, cy: y,
+    rx: dur === 4 ? 6.6 : 6.4, ry: dur === 4 ? 4.3 : 4.6, transform: `rotate(-20 ${x} ${y})` }, ng);
+  if (dur !== 4) {
+    const up = pos < 4;
+    const sx = up ? x + 5.6 : x - 5.6;
+    const y2 = y + (up ? -33 : 33);
+    el('line', { class: 'stem', x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2 }, ng);
+    if (dur === 0.5) { // 8分音符の旗
+      el('path', { d: up ? `M ${sx} ${y2} C ${sx + 2} ${y2 + 8}, ${sx + 10} ${y2 + 10}, ${sx + 7} ${y2 + 20} C ${sx + 8} ${y2 + 12}, ${sx + 3} ${y2 + 10}, ${sx} ${y2 + 9} Z`
+                         : `M ${sx} ${y2} C ${sx + 2} ${y2 - 8}, ${sx + 10} ${y2 - 10}, ${sx + 7} ${y2 - 20} C ${sx + 8} ${y2 - 12}, ${sx + 3} ${y2 - 10}, ${sx} ${y2 - 9} Z` }, ng);
+    }
+  }
+  if (dur === 3 || dur === 1.5) { // 付点: 玉が線の上なら、すぐ上の間に打つ
+    el('circle', { cx: x + 10, cy: pos % 2 === 0 ? y - SP / 2 : y, r: 1.6 }, ng);
+  }
+  if (accidental) drawAccidental(ng, x - 13, y, accidental);
   return ng;
 }
-function drawWhole(g, top, x, pos, cls = '') {
-  const y = yAt(top, pos);
-  return el('ellipse', { class: ('whole ' + cls).trim(), cx: x, cy: y, rx: 6.6, ry: 4.3, transform: `rotate(-20 ${x} ${y})` }, g);
+const drawQuarter = (g, top, x, pos, cls) => drawNote(g, top, x, pos, 1, cls);
+const drawWhole = (g, top, x, pos, cls) => drawNote(g, top, x, pos, 4, cls);
+function drawAccidental(g, x, y, type) {
+  const L = (x1, y1, x2, y2, w) => el('line', { class: 'accidental', 'stroke-width': w, x1, y1, x2, y2 }, g);
+  if (type === '#') {
+    L(x - 1.6, y - 7, x - 1.6, y + 8, 1.1); L(x + 1.6, y - 8, x + 1.6, y + 7, 1.1);
+    L(x - 3.5, y - 1.5, x + 3.5, y - 3.5, 2.2); L(x - 3.5, y + 3.5, x + 3.5, y + 1.5, 2.2);
+  } else if (type === 'n') {
+    L(x - 2, y - 8, x - 2, y + 3.5, 1.1); L(x + 2, y - 3.5, x + 2, y + 8, 1.1);
+    L(x - 2, y - 1.5, x + 2, y - 3, 2.2); L(x - 2, y + 3, x + 2, y + 1.5, 2.2);
+  } else {
+    L(x - 2.5, y - 11, x - 2.5, y + 3.5, 1.2);
+    el('path', { class: 'accidental', 'stroke-width': 1.6, d: `M ${x - 2.5} ${y + 3.5} C ${x + 5} ${y - 1}, ${x + 3.5} ${y - 5}, ${x - 2.5} ${y - 1}` }, g);
+  }
 }
 
 function drawTreble(g, top, x0 = X0) {
@@ -514,9 +565,9 @@ const settings = {
   // 譜読み
   mode: 'random', clef: 'treble', cpos: 'alto', width: 'u3', range: 0,
   // コード構成音
-  cType: 'name', cSet: 'primary',
+  cType: 'name', cSet: 'primary', cInv: 'root',
   // 聴音
-  dBars: 4, dKey: 'C', dTempo: 76, dGiven: true,
+  dBars: 4, dRhythm: 'q', dScale: 'major', dKey: 'C', dMinorKey: 'Am', dTempo: 76, dGiven: true,
 };
 const $ = id => document.getElementById(id);
 const store = {
@@ -726,7 +777,17 @@ const CHORD_DEFS = {
 CHORD_DEFS.primary = [CHORD_DEFS.triad[0], CHORD_DEFS.triad[3], CHORD_DEFS.triad[4], CHORD_DEFS.seventh[4]];
 CHORD_DEFS.all = [...CHORD_DEFS.triad, ...CHORD_DEFS.seventh];
 const CHORD_COUNT = 10;
-const chordTones = c => [0, 2, 4, 6].slice(0, c.size).map(s => 28 + c.root + s); // 根音は C4〜B4
+// 根音は C4〜B4。転回形は下の音をオクターブ上へ回す(高くなりすぎたら全体を1オクターブ下げる)
+function makeChord(def, inv = 0) {
+  const base = [0, 2, 4, 6].slice(0, def.size).map(s => 28 + def.root + s);
+  let tones = base.slice(inv).concat(base.slice(0, inv).map(n => n + 7));
+  if (Math.max(...tones) > 41) tones = tones.map(n => n - 7);
+  // 転回形は「C/E」のように最低音を / のあとに書く
+  const name = inv === 0 ? def.name : `${def.name}/${LETTERS[letterOf(tones[0])]}`;
+  return { ...def, inv, tones, name };
+}
+const INV_NAMES = ['基本形', '第1転回形', '第2転回形', '第3転回形'];
+const chordTones = c => c.tones; // 下の音から順
 
 const cGame = { state: 'idle', chords: [], ci: 0, ti: 0, misses: 0, missed: [], flashNg: false, t0: 0, elapsed: 0 };
 let cTimerId = null, cNgTimer = null;
@@ -760,9 +821,13 @@ function renderChord() {
       if (cur) el('rect', { class: 'cursor', x: xs + 6, y: top - C_ABOVE + 2, width: C_SLOT_W - 12, height: C_ABOVE + 4 * SP + C_BELOW + 20, rx: 6 }, g);
       // コード名: 「コード名を見て」は常に表示、「楽譜を見て」は答えたあと(と結果画面)に表示
       const showName = settings.cType === 'name' || done || cGame.state === 'result';
-      text(g, { class: 'chord-name', x, y: top - 24 }, showName ? c.name : '?');
+      text(g, { class: 'chord-name', x, y: top - 24, 'font-size': c.name.length > 6 ? 11.5 : 15 }, showName ? c.name : '?');
+      if (showName && c.inv > 0) text(g, { class: 'inv-name', x, y: top - 37 }, INV_NAMES[c.inv]);
       // 音符: 「楽譜を見て」は最初から全部、「コード名を見て」は答えた音だけ書く
       const answered = done || cGame.state === 'result' ? c.size : cur ? cGame.ti : 0;
+      // 2度でぶつかる音は、上の音を右にずらす(下から見て、前の音がずれていなければ)
+      const shift = [];
+      tones.forEach((n, k) => { shift[k] = k > 0 && n - tones[k - 1] === 1 && !shift[k - 1]; });
       tones.forEach((n, k) => {
         const visible = settings.cType === 'score' || k < answered;
         if (!visible) return;
@@ -771,12 +836,13 @@ function renderChord() {
         if (k < answered) cls.push('done');
         if (cGame.missed[i] && k < answered && (done || cGame.state === 'result')) cls.push('missed');
         if (cur && k === cGame.ti && cGame.flashNg && settings.cType === 'score') cls.push('ng');
-        drawLedgers(g, top, x, pos);
-        drawWhole(g, top, x, pos, cls.join(' '));
+        const nx = shift[k] ? x + 13 : x;
+        drawLedgers(g, top, nx, pos);
+        drawWhole(g, top, nx, pos, cls.join(' '));
       });
       // 答えた構成音の音名
       if (answered > 0) {
-        text(g, { class: cGame.missed[i] ? 'answer miss' : 'answer', x, y: top + 4 * SP + C_BELOW + 8 },
+        text(g, { class: cGame.missed[i] ? 'answer miss' : 'answer', x, y: top + 4 * SP + C_BELOW + 8, 'font-size': c.size === 4 ? 7.5 : 9 },
           tones.slice(0, answered).map(n => NAMES[letterOf(n)]).join('・'));
       }
       if (cur && cGame.flashNg && settings.cType === 'name') {
@@ -786,14 +852,17 @@ function renderChord() {
   }
 }
 
-const cBestKey = () => `fuyomi.chord.best.${settings.cSet}.${settings.cType}`;
+const cBestKey = () => `fuyomi.chord.best.${settings.cSet}.${settings.cType}${settings.cInv === 'inv' ? '.inv' : ''}`;
 
 function cStart() {
   const defs = CHORD_DEFS[settings.cSet];
   const chords = [];
   while (chords.length < CHORD_COUNT) {
-    const c = pick(defs, Math.random);
-    if (c !== chords[chords.length - 1]) chords.push(c); // 同じ和音の連続は避ける
+    const def = pick(defs, Math.random);
+    const inv = settings.cInv === 'inv' ? randInt(0, def.size - 1, Math.random) : 0;
+    const c = makeChord(def, inv);
+    const prev = chords[chords.length - 1];
+    if (!prev || prev.name !== c.name) chords.push(c); // 同じ和音の連続は避ける
   }
   Object.assign(cGame, { state: 'playing', chords, ci: 0, ti: 0, misses: 0, missed: [], flashNg: false, t0: performance.now(), elapsed: 0 });
   romaji.reset();
@@ -864,9 +933,10 @@ function cUpdate() {
 }
 
 /* =====================================================================
-   聴音クイズ(長調・ト音記号・4/4拍子)
+   聴音クイズ(長調・短調、ト音記号、4/4拍子)
    ===================================================================== */
 // tonic: 主音の通し番号、acc: 調号で変わる letter、sig: 調号の [記号, 五線上の位置]
+// 短調は和声的短音階: 第7音(導音)を半音上げ、楽譜には臨時記号(♯ か ♮)を付ける
 const KEYS = {
   C:  { name: 'ハ長調',   tonic: 28, acc: {}, sig: [] },
   G:  { name: 'ト長調',   tonic: 32, acc: { 3: 1 }, sig: [['#', 8]] },
@@ -875,22 +945,55 @@ const KEYS = {
   F:  { name: 'ヘ長調',   tonic: 31, acc: { 6: -1 }, sig: [['b', 4]] },
   Bb: { name: '変ロ長調', tonic: 34, acc: { 6: -1, 2: -1 }, sig: [['b', 4], ['b', 7]] },
   Eb: { name: '変ホ長調', tonic: 30, acc: { 6: -1, 2: -1, 5: -1 }, sig: [['b', 4], ['b', 7], ['b', 3]] },
+  Am: { name: 'イ短調',   tonic: 33, acc: {}, sig: [], minor: true },
+  Em: { name: 'ホ短調',   tonic: 30, acc: { 3: 1 }, sig: [['#', 8]], minor: true },
+  Dm: { name: 'ニ短調',   tonic: 29, acc: { 6: -1 }, sig: [['b', 4]], minor: true },
+  Bm: { name: 'ロ短調',   tonic: 34, acc: { 3: 1, 0: 1 }, sig: [['#', 8], ['#', 5]], minor: true },
+  Gm: { name: 'ト短調',   tonic: 32, acc: { 6: -1, 2: -1 }, sig: [['b', 4], ['b', 7]], minor: true },
+  Cm: { name: 'ハ短調',   tonic: 35, acc: { 6: -1, 2: -1, 5: -1 }, sig: [['b', 4], ['b', 7], ['b', 3]], minor: true },
 };
-const KEY_IDS = Object.keys(KEYS);
-// リズム: 各小節は4分音符4つ、最後の小節だけ全音符1つ
-const slotCount = bars => 4 * (bars - 1) + 1;
+const MAJOR_IDS = ['C', 'G', 'F', 'D', 'Bb', 'A', 'Eb'];
+const MINOR_IDS = ['Am', 'Em', 'Dm', 'Bm', 'Gm', 'Cm'];
+for (const id in KEYS) {
+  const k = KEYS[id];
+  k.lead = (letterOf(k.tonic) + 6) % 7;                // 導音(主音の半音下)の letter
+  k.leadAcc = (k.acc[k.lead] || 0) === -1 ? 'n' : '#'; // 調号で♭の音なら♮、そうでなければ♯
+}
+const isLead = (key, n) => key.minor && letterOf(n) === key.lead;
+const keyMidi = (key, n) => midiOf(n, key.acc) + (isLead(key, n) ? 1 : 0);
+const keyFreq = (key, n) => freqOfMidi(keyMidi(key, n));
 
-// 旋律: 主音・第3音・第5音から始まり、順次進行が中心(跳躍は4度まで)、最後は レ→ド か シ→ド で主音に終わる
-function genMelody(key, bars, rng = Math.random) {
-  const N = slotCount(bars);
+// リズム(拍数): 4分のみ / 2分まじり / 付点まじり。最後の小節は全音符
+const BAR_PATTERNS = {
+  q: [[1, 1, 1, 1]],
+  h: [[1, 1, 1, 1], [1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1, 1, 2], [2, 2]],
+  d: [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [2, 2], [3, 1], [3, 1], [1.5, 0.5, 1, 1], [1, 1, 1.5, 0.5], [1.5, 0.5, 2]],
+};
+// 1音ずつ { bar, beat(小節内の拍位置), dur(拍数) }
+function genRhythm(bars, kind, rng = Math.random) {
+  const out = [];
+  for (let b = 0; b < bars; b++) {
+    const pat = b === bars - 1 ? [4] : pick(BAR_PATTERNS[kind], rng);
+    let beat = 0;
+    pat.forEach(dur => { out.push({ bar: b, beat, dur }); beat += dur; });
+  }
+  return out;
+}
+const quarterCount = bars => 4 * (bars - 1) + 1;
+
+// 旋律: 主音・第3音・第5音から始まり、順次進行が中心(跳躍は4度まで)、最後は主音の隣から主音に終わる
+// 短調では第6音と導音のあいだ(増2度)を通らない
+function genMelody(key, N, rng = Math.random) {
   const T = key.tonic;
+  const deg = n => ((n - T) % 7 + 7) % 7;
   // 主音の下3度〜上7度、かつ五線の加線1本まで
   const ok = n => n - T >= -3 && n - T <= 7 && staffPos(n, 'treble') >= -3 && staffPos(n, 'treble') <= 11;
+  const okStep = (a, b) => !(key.minor && Math.abs(a - b) === 1 && deg(a) + deg(b) === 11); // 6と7(=5と6)の隣り合わせ
   const mel = [T + pick([0, 0, 0, 2, 4], rng)];
   let lastStep = 0;
   while (mel.length < N - 2) {
     const prev = mel[mel.length - 1];
-    // 最後の レ/シ(主音の隣)に4度以内で戻れるよう、残りの音数に応じて主音から離れすぎない
+    // 最後の主音の隣に4度以内で戻れるよう、残りの音数に応じて主音から離れすぎない
     const reach = 1 + 2 * ((N - 2) - mel.length);
     let next = null;
     for (let tries = 0; tries < 80 && next === null; tries++) {
@@ -898,36 +1001,40 @@ function genMelody(key, bars, rng = Math.random) {
       if (Math.abs(lastStep) >= 2 && rng() < 0.7) step = -Math.sign(lastStep); // 跳躍のあとは反対向きに順次進行
       else step = pick([1, 1, 1, 1, 1, 1, 2, 2, 2, 3], rng) * (rng() < 0.5 ? 1 : -1);
       const cand = prev + step;
-      if (!ok(cand) || Math.abs(cand - T) > reach) continue;
+      if (!ok(cand) || Math.abs(cand - T) > reach || !okStep(prev, cand)) continue;
       next = cand; lastStep = step;
     }
-    if (next === null) { // 主音へ寄る(最大4度)
-      const d = T - prev, mv = Math.sign(d) * Math.min(3, Math.abs(d) - 1 || 1);
+    if (next === null) { // 主音へ寄る(最大4度、増2度は避ける)
+      const d = T - prev;
+      let mv = Math.sign(d) * Math.min(3, Math.abs(d) - 1 || 1);
+      if (!okStep(prev, prev + mv)) mv = Math.sign(d) * 2;
       next = prev + mv; lastStep = mv;
     }
     mel.push(next);
   }
   if (N >= 2) {
     const prev = mel[mel.length - 1];
-    const opts = [T + 1, T - 1].filter(n => ok(n) && n !== prev && Math.abs(n - prev) <= 3);
+    const opts = [T + 1, T - 1].filter(n => ok(n) && n !== prev && Math.abs(n - prev) <= 3 && okStep(prev, n));
     mel.push(opts.length ? pick(opts, rng) : T + 1);
   }
   mel.push(T);
   return mel.slice(0, N);
 }
 
-const dGame = { state: 'idle', key: KEYS.C, keyId: 'C', bars: 4, melody: [], written: [], given: 0, plays: 0, correct: [] };
-let playEndTimer = null;
+const dGame = { state: 'idle', key: KEYS.C, bars: 4, rhythm: [], melody: [], written: [], given: 0, plays: 0, correct: [] };
 
-// 再生: 調(I–IV–V7–I のカデンツ) と 旋律
+// 再生: 調(長調 I–IV–V7–I / 短調 i–iv–V7–i のカデンツ) と 旋律
 function playCadence(startAt) {
   const c = ctx();
   const t0 = startAt ?? c.currentTime + 0.05;
-  let tm = midiOf(dGame.key.tonic, dGame.key.acc);
+  const key = dGame.key;
+  let tm = midiOf(key.tonic, key.acc);
   if (tm > 67) tm -= 12;
   const beat = 0.75;
   // 右手 + 左手の根音(ピアノ教室でよく弾く形)
-  const chords = [[0, 4, 7, -12], [0, 5, 9, -7], [-1, 5, 7, -5], [0, 4, 7, -12]];
+  const chords = key.minor
+    ? [[0, 3, 7, -12], [0, 5, 8, -7], [-1, 5, 7, -5], [0, 3, 7, -12]]
+    : [[0, 4, 7, -12], [0, 5, 9, -7], [-1, 5, 7, -5], [0, 4, 7, -12]];
   chords.forEach((ch, i) => {
     const dur = i === 3 ? beat * 2 : beat;
     ch.forEach(o => tone(freqOfMidi(tm + o), t0 + i * beat, dur, 0.12));
@@ -939,20 +1046,25 @@ function playMelody(startAt) {
   const t0 = startAt ?? c.currentTime + 0.05;
   const q = 60 / settings.dTempo;
   dGame.melody.forEach((n, i) => {
-    const last = i === dGame.melody.length - 1;
-    tone(freqOf(n, dGame.key.acc), t0 + i * q, last ? q * 4 : q * 0.95, 0.24);
+    const r = dGame.rhythm[i];
+    const at = t0 + (r.bar * 4 + r.beat) * q;
+    tone(keyFreq(dGame.key, n), at, r.dur === 4 ? q * 4 : r.dur * q * 0.95, 0.24);
   });
   dGame.plays++;
-  return t0 + q * (dGame.melody.length + 3);
+  return t0 + q * (dGame.bars * 4 + 1);
 }
+
+const dKeyList = () => settings.dScale === 'minor' ? MINOR_IDS : MAJOR_IDS;
+const dSelKey = () => settings.dScale === 'minor' ? settings.dMinorKey : settings.dKey;
 
 function dStart() {
   stopAllSound();
-  const keyId = settings.dKey === 'random' ? pick(KEY_IDS, Math.random) : settings.dKey;
-  const key = KEYS[keyId];
-  const melody = genMelody(key, settings.dBars);
+  const sel = dSelKey();
+  const key = KEYS[sel === 'random' ? pick(dKeyList(), Math.random) : sel];
+  const rhythm = genRhythm(settings.dBars, settings.dRhythm);
+  const melody = genMelody(key, rhythm.length);
   const given = settings.dGiven ? 1 : 0;
-  Object.assign(dGame, { state: 'writing', key, keyId, bars: settings.dBars, melody, written: melody.slice(0, given), given, plays: 0, correct: [] });
+  Object.assign(dGame, { state: 'writing', key, bars: settings.dBars, rhythm, melody, written: melody.slice(0, given), given, plays: 0, correct: [] });
   romaji.reset();
   hideResult();
   // まず調を鳴らしてから旋律
@@ -976,7 +1088,7 @@ function dAnswer(letter) {
   const ref = i === 0 ? dGame.key.tonic + 2 : dGame.written[i - 1];
   const n = placeNear(ref, letter);
   dGame.written.push(n);
-  if (settings.sound) tone(freqOf(n, dGame.key.acc), ctx().currentTime, 0.3, 0.15);
+  if (settings.sound) tone(keyFreq(dGame.key, n), ctx().currentTime, 0.3, 0.15);
   dUpdate();
 }
 function dBack() {
@@ -991,7 +1103,7 @@ function dOctave(d) {
   const n = dGame.written[i] + 7 * d;
   if (staffPos(n, 'treble') < -7 || staffPos(n, 'treble') > 15) return;
   dGame.written[i] = n;
-  if (settings.sound) tone(freqOf(n, dGame.key.acc), ctx().currentTime, 0.3, 0.15);
+  if (settings.sound) tone(keyFreq(dGame.key, n), ctx().currentTime, 0.3, 0.15);
   dUpdate();
 }
 // 判定は音名(ドレミ)で行う。オクターブ違いは正解扱い
@@ -1014,10 +1126,10 @@ function dCheck() {
     again: dStart, review: '楽譜で確認(旋律をもう一度聴けます)',
   });
 }
-function dAbort() { stopAllSound(); dGame.state = 'idle'; dGame.written = []; dGame.melody = []; romaji.reset(); dUpdate(); }
+function dAbort() { stopAllSound(); dGame.state = 'idle'; dGame.written = []; dGame.melody = []; dGame.rhythm = []; romaji.reset(); dUpdate(); }
 
-// レイアウト: 1段の小節数は4(狭い画面は2)
-const D_QW = 30, D_MW = 4 * D_QW + 8, D_ABOVE = 26, D_BELOW = 24;
+// レイアウト: 1段の小節数は4(狭い画面は2)。拍の位置に比例して音符を置く
+const D_QW = 32, D_MW = 4 * D_QW + 8, D_ABOVE = 26, D_BELOW = 24;
 const dHeadW = key => 50 + key.sig.length * 9 + 24;
 const dVbW = (key, perRow) => X0 + dHeadW(key) + perRow * D_MW + 14;
 const dRowH = () => D_ABOVE + 4 * SP + D_BELOW + 22;
@@ -1030,14 +1142,6 @@ function renderChoon() {
   const perRow = Math.min(bars, fits(w, dVbW(key, 4)) ? 4 : 2);
   const rows = Math.ceil(bars / perRow);
   s.setAttribute('viewBox', `0 0 ${dVbW(key, perRow)} ${12 + rows * dRowH()}`);
-  const N = slotCount(bars);
-  // 各音の場所(小節・拍)
-  const slotX = i => {
-    const bar = i < 4 * (bars - 1) ? Math.floor(i / 4) : bars - 1;
-    const beat = i < 4 * (bars - 1) ? i % 4 : 0;
-    const row = Math.floor(bar / perRow), col = bar % perRow;
-    return { row, x: X0 + dHeadW(key) + col * D_MW + 16 + beat * D_QW + (i === N - 1 ? 8 : 0) };
-  };
   const tops = [];
   for (let row = 0; row < rows; row++) {
     const top = 12 + D_ABOVE + row * dRowH();
@@ -1062,14 +1166,23 @@ function renderChoon() {
   }
   if (dGame.state === 'idle') return;
   const g = el('g', {}, s);
-  for (let i = 0; i < N; i++) {
-    const { row, x } = slotX(i);
+  // 臨時記号は小節の中で最初に出た音にだけ付ける
+  const shownAcc = new Set();
+  const accFor = (n, bar) => {
+    if (!isLead(key, n)) return null;
+    const k = bar + ':' + n;
+    if (shownAcc.has(k)) return null;
+    shownAcc.add(k);
+    return key.leadAcc;
+  };
+  dGame.rhythm.forEach((r, i) => {
+    const row = Math.floor(r.bar / perRow), col = r.bar % perRow;
+    const x = X0 + dHeadW(key) + col * D_MW + 16 + r.beat * D_QW + (r.dur === 4 ? 8 : 0);
     const top = tops[row];
-    const whole = i === N - 1;
-    const draw = (n, cls) => {
+    const draw = (n, cls, acc) => {
       const pos = staffPos(n, 'treble');
       drawLedgers(g, top, x, pos);
-      (whole ? drawWhole : drawQuarter)(g, top, x, pos, cls);
+      drawNote(g, top, x, pos, r.dur, cls, acc);
     };
     const n = dGame.written[i];
     if (dGame.state === 'writing' && i === dGame.written.length) {
@@ -1077,37 +1190,42 @@ function renderChoon() {
     }
     if (n === undefined) {
       el('circle', { class: 'slot-dot', cx: x, cy: top + 4 * SP + 14, r: 1.8 }, g);
-      continue;
+      return;
     }
     if (dGame.state === 'result' && i >= dGame.given) {
       const ok = dGame.correct[i];
-      if (!ok) draw(dGame.melody[i], 'ghost'); // 正しい音を薄い緑で重ねる
-      draw(n, ok ? 'done' : 'wrong');
+      if (!ok) draw(dGame.melody[i], 'ghost', isLead(key, dGame.melody[i]) ? key.leadAcc : null); // 正しい音を薄い緑で重ねる
+      draw(n, ok ? 'done' : 'wrong', accFor(n, r.bar));
       text(g, { class: ok ? 'mark ok' : 'mark ng', x, y: top + 4 * SP + D_BELOW + 6 }, ok ? '○' : '×');
       text(g, { class: ok ? 'answer' : 'answer miss', x, y: top + 4 * SP + D_BELOW + 17 }, NAMES[letterOf(dGame.melody[i])]);
     } else {
-      draw(n, i < dGame.given ? 'given' : '');
+      draw(n, i < dGame.given ? 'given' : '', accFor(n, r.bar));
     }
-  }
+  });
 }
 
 function dUpdate() {
   renderChoon();
   const writing = dGame.state === 'writing';
-  const N = dGame.state === 'idle' ? slotCount(settings.dBars) : dGame.melody.length;
-  $('dKeyName').textContent = dGame.state === 'idle' ? (settings.dKey === 'random' ? '調はランダム' : KEYS[settings.dKey].name) : dGame.key.name;
+  const idle = dGame.state === 'idle';
+  const N = idle ? (settings.dRhythm === 'q' ? quarterCount(settings.dBars) : '—') : dGame.melody.length;
+  const sel = dSelKey();
+  $('dKeyName').textContent = idle ? (sel === 'random' ? (settings.dScale === 'minor' ? '短調' : '長調') + 'はランダム' : KEYS[sel].name) : dGame.key.name;
   $('dProgress').textContent = `${dGame.written.length} / ${N}`;
   $('dPlays').textContent = dGame.plays;
-  $('dKeyBtn').disabled = $('dMelBtn').disabled = dGame.state === 'idle';
+  $('dKeyBtn').disabled = $('dMelBtn').disabled = idle;
   $('dBackBtn').disabled = !writing || dGame.written.length <= dGame.given;
   $('dUpBtn').disabled = $('dDownBtn').disabled = !writing || dGame.written.length <= dGame.given;
-  $('dCheckBtn').disabled = !writing || dGame.written.length < N;
+  $('dCheckBtn').disabled = !writing || dGame.written.length < dGame.melody.length;
+  $('dKeySeg').hidden = settings.dScale !== 'major';
+  $('dMinorKeySeg').hidden = settings.dScale !== 'minor';
   refreshChrome();
 }
 // 調を選んだら、待機中の五線にもその調号を出す
 function dSyncIdleKey() {
   if (dGame.state !== 'idle') return;
-  dGame.key = KEYS[settings.dKey === 'random' ? 'C' : settings.dKey];
+  const sel = dSelKey();
+  dGame.key = KEYS[sel === 'random' ? (settings.dScale === 'minor' ? 'Am' : 'C') : sel];
 }
 
 /* =====================================================================
@@ -1166,9 +1284,14 @@ bindSeg('clefSeg', 'clef', v => v, fudokuChanged);
 // コード構成音
 bindSeg('cTypeSeg', 'cType', v => v, cAbort);
 bindSeg('cSetSeg', 'cSet', v => v, cAbort);
+bindSeg('cInvSeg', 'cInv', v => v, cAbort);
 // 聴音
 bindSeg('dBarsSeg', 'dBars', Number, dAbort);
-bindSeg('dKeySeg', 'dKey', v => v, () => { dAbort(); dSyncIdleKey(); dUpdate(); });
+const dKeyChanged = () => { dAbort(); dSyncIdleKey(); dUpdate(); };
+bindSeg('dKeySeg', 'dKey', v => v, dKeyChanged);
+bindSeg('dMinorKeySeg', 'dMinorKey', v => v, dKeyChanged);
+bindSeg('dScaleSeg', 'dScale', v => v, dKeyChanged);
+bindSeg('dRhythmSeg', 'dRhythm', v => v, dAbort);
 bindSeg('dTempoSeg', 'dTempo', Number, () => {});
 bindSeg('dGivenSeg', 'dGiven', v => v === 'on', dAbort);
 // 共通
