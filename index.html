@@ -13,65 +13,66 @@
     :root { --bg: #17161a; --fg: #ecebe8; --muted: #9a958c; --line: #e6e3dc; --card: #222126; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--fg);
     font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
   main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 20px; margin: 0 0 16px; letter-spacing: .05em; }
+  h1 { font-size: 20px; margin: 0 0 12px; letter-spacing: .05em; }
+  .tabs { margin-bottom: 14px; }
+  .tabs button { font-weight: 600; }
   .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
   .seg { display: inline-flex; border: 1px solid var(--muted); border-radius: 8px; overflow: hidden; }
   .seg button { border: 0; background: transparent; color: var(--fg); padding: 6px 14px; font: inherit; cursor: pointer; }
   .seg button.on { background: var(--fg); color: var(--bg); }
   .label { font-size: 12px; color: var(--muted); margin-right: 6px; }
   .primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 20px; font: inherit; font-weight: 600; cursor: pointer; }
-  .status { display: flex; gap: 20px; font-variant-numeric: tabular-nums; margin: 8px 0; color: var(--muted); font-size: 14px; }
+  .sec { background: var(--card); color: var(--fg); border: 1px solid var(--muted); border-radius: 8px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  .sec:disabled, .primary:disabled { opacity: .4; cursor: default; }
+  .status { display: flex; gap: 20px; font-variant-numeric: tabular-nums; margin: 8px 0; color: var(--muted); font-size: 14px; align-items: center; }
   .status b { color: var(--fg); font-size: 18px; }
-  @media (max-width: 600px) {
-    main { padding: 10px 8px 24px; }
-    h1 { font-size: 16px; margin-bottom: 8px; }
-    .controls { gap: 6px 10px; margin-bottom: 8px; }
-    .label { font-size: 10px; margin-right: 3px; }
-    .seg button { padding: 3px 8px; font-size: 12px; }
-    .primary { padding: 5px 12px; font-size: 13px; }
-    .status { gap: 12px; margin: 4px 0; font-size: 12px; }
-    .status b { font-size: 15px; }
-    .board { padding: 6px 2px; }
-    .input-line { margin-top: 6px; min-height: 22px; font-size: 15px; }
-    .pad { gap: 4px; margin-top: 6px; }
-    .pad-order { margin-top: 8px; display: flex; justify-content: flex-end; align-items: center; }
-  .pad button { padding: 9px 0; font-size: 15px; }
-    .help { font-size: 11px; margin-top: 8px; line-height: 1.5; }
-    /* プレイ中は設定まわりを畳んで、楽譜と入力ボタンを1画面に収める */
-    body.playing .controls, body.playing h1 { display: none; }
-    body.playing .stop { display: inline-block; }
-    .range-text { display: block; margin: 2px 0 0 0; }
-  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; align-items: center; }
+  .actions .note-info { color: var(--muted); font-size: 13px; }
   .board { background: var(--card); border-radius: 12px; padding: 12px 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   svg { width: 100%; height: auto; display: block; }
   .staffline { stroke: var(--line); stroke-width: 1; }
+  .barline { stroke: var(--line); stroke-width: 1; }
+  .barline.thick { stroke-width: 3; }
   .clef { stroke: var(--line); fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .clefdot { fill: var(--line); }
+  .acc { stroke: var(--line); fill: none; stroke-linecap: round; }
+  .timesig { fill: var(--line); font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 21px; text-anchor: middle; }
   .note { fill: var(--line); }
   .note .stem { stroke: var(--line); stroke-width: 1.3; }
   .note.done { fill: var(--ok); } .note.done .stem { stroke: var(--ok); }
   .note.done.missed { fill: var(--warn); } .note.done.missed .stem { stroke: var(--warn); }
   .note.ng { fill: var(--ng); } .note.ng .stem { stroke: var(--ng); }
-  .range-text { font-size: 11px; color: var(--muted); margin-left: 6px; }
-  .stop { display: none; margin-left: auto; border: 1px solid var(--muted); background: transparent; color: var(--fg); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-  .range-text { flex-basis: 100%; }
-
+  .note.wrong { fill: var(--ng); } .note.wrong .stem { stroke: var(--ng); }
+  .note.ghost { fill: var(--ok); opacity: .55; } .note.ghost .stem { stroke: var(--ok); }
+  .note.given { fill: var(--muted); } .note.given .stem { stroke: var(--muted); }
+  .whole { fill: none; stroke: var(--line); stroke-width: 2.2; }
+  .whole.done { stroke: var(--ok); } .whole.done.missed { stroke: var(--warn); }
+  .whole.ng { stroke: var(--ng); } .whole.wrong { stroke: var(--ng); }
+  .whole.ghost { stroke: var(--ok); opacity: .55; } .whole.given { stroke: var(--muted); }
   .ledger { stroke: var(--line); stroke-width: 1; }
   .cursor { fill: var(--accent); opacity: .13; }
+  .slot-dot { fill: var(--muted); opacity: .6; }
   .answer { font-size: 9px; fill: var(--ok); text-anchor: middle; font-weight: 600; }
   .answer.miss { fill: var(--ng); font-weight: 800; }
+  .chord-name { font-size: 15px; fill: var(--fg); text-anchor: middle; font-weight: 700; }
+  .chord-name.hidden-name { fill: var(--muted); }
+  .mark { font-size: 11px; text-anchor: middle; font-weight: 800; }
+  .mark.ok { fill: var(--ok); } .mark.ng { fill: var(--ng); }
   .shake { animation: shake .25s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 75%{transform:translateX(2px)} }
+  .range-text { font-size: 11px; color: var(--muted); margin-left: 6px; }
+  .stop { display: none; margin-left: auto; border: 1px solid var(--muted); background: transparent; color: var(--fg); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 12px; cursor: pointer; }
   .input-line { margin-top: 12px; min-height: 28px; font-size: 18px; font-family: ui-monospace, monospace; display: flex; gap: 12px; align-items: center; }
   .buffer { color: var(--accent); }
   .ime { color: var(--ng); font-size: 14px; font-family: inherit; }
   .pad { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
-  .pad[hidden], #padOrderBox[hidden], #romajiGuide[hidden], #widthBox[hidden], #cposBox[hidden] { display: none; }
   .pad button { padding: 12px 0; font: inherit; font-size: 16px; border: 1px solid var(--muted); border-radius: 8px; background: var(--card); color: var(--fg); cursor: pointer; }
   .pad button:active { background: var(--accent); color: #fff; }
+  .common { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: flex-end; align-items: center; margin-top: 8px; }
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; }
   .overlay.show { display: flex; }
   .result { background: var(--card); color: var(--fg); padding: 24px 32px; border-radius: 14px; min-width: 280px; text-align: center; }
@@ -82,109 +83,217 @@
   .best { color: var(--warn); font-weight: 700; margin-bottom: 12px; }
   .help { font-size: 13px; color: var(--muted); margin-top: 16px; line-height: 1.7; }
   kbd { font-family: ui-monospace, monospace; border: 1px solid var(--muted); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+  @media (max-width: 600px) {
+    main { padding: 10px 8px 24px; }
+    h1 { font-size: 16px; margin-bottom: 8px; }
+    .tabs { margin-bottom: 8px; }
+    .controls { gap: 6px 10px; margin-bottom: 8px; }
+    .label { font-size: 10px; margin-right: 3px; }
+    .seg button { padding: 3px 8px; font-size: 12px; }
+    .primary { padding: 5px 12px; font-size: 13px; }
+    .sec { padding: 5px 10px; font-size: 13px; }
+    .status { gap: 12px; margin: 4px 0; font-size: 12px; }
+    .status b { font-size: 15px; }
+    .actions { gap: 6px; margin-top: 6px; }
+    .board { padding: 6px 2px; }
+    .input-line { margin-top: 6px; min-height: 22px; font-size: 15px; }
+    .pad { gap: 4px; margin-top: 6px; }
+    .pad button { padding: 9px 0; font-size: 15px; }
+    .help { font-size: 11px; margin-top: 8px; line-height: 1.5; }
+    /* プレイ中は設定まわりを畳んで、楽譜と入力ボタンを1画面に収める */
+    body.playing .controls, body.playing h1, body.playing .tabs { display: none; }
+    body.playing .stop { display: inline-block; }
+    .range-text { display: block; margin: 2px 0 0 0; }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>譜読みタイピング</h1>
+  <div class="seg tabs" id="viewSeg">
+    <button data-v="fudoku" class="on">譜読み</button>
+    <button data-v="chord">コード構成音</button>
+    <button data-v="choon">聴音</button>
+  </div>
 
-  <div class="controls">
-    <div><span class="label">モード</span>
-      <span class="seg" id="modeSeg">
-        <button data-v="random" class="on">ランダム</button>
-        <button data-v="snake">蛇</button>
-      </span>
+  <!-- ===== 譜読み ===== -->
+  <section id="view-fudoku">
+    <div class="controls">
+      <div><span class="label">モード</span>
+        <span class="seg" id="modeSeg">
+          <button data-v="random" class="on">ランダム</button>
+          <button data-v="snake">蛇</button>
+        </span>
+      </div>
+      <div id="widthBox" hidden><span class="label">蛇の幅</span>
+        <span class="seg" id="widthSeg">
+          <button data-v="f2">2度固定</button>
+          <button data-v="f3">3度固定</button>
+          <button data-v="u3" class="on">3度まで</button>
+          <button data-v="u4">4度まで</button>
+          <button data-v="u5">5度まで</button>
+        </span>
+      </div>
+      <div><span class="label">音部記号</span>
+        <span class="seg" id="clefSeg">
+          <button data-v="treble" class="on">ト音</button>
+          <button data-v="bass">ヘ音</button>
+          <button data-v="c">ハ音</button>
+          <button data-v="mix">ミックス</button>
+        </span>
+      </div>
+      <div id="cposBox" hidden><span class="label">ハ音の位置</span>
+        <span class="seg" id="cposSeg">
+          <button data-v="alto" class="on">アルト</button>
+          <button data-v="tenor">テノール</button>
+          <button data-v="soprano">ソプラノ</button>
+          <button data-v="random">ランダム</button>
+        </span>
+      </div>
+      <div><span class="label">音域</span>
+        <span class="seg" id="rangeSeg">
+          <button data-v="0" class="on">五線内</button>
+          <button data-v="1">すぐ外まで</button>
+          <button data-v="2">加線1本</button>
+          <button data-v="3">加線2本</button>
+          <button data-v="4">加線3本</button>
+        </span>
+        <span class="range-text" id="rangeText"></span>
+      </div>
+      <button class="primary" id="startBtn">スタート (Enter)</button>
     </div>
-    <div id="widthBox" hidden><span class="label">蛇の幅</span>
-      <span class="seg" id="widthSeg">
-        <button data-v="f2">2度固定</button>
-        <button data-v="f3">3度固定</button>
-        <button data-v="u3" class="on">3度まで</button>
-        <button data-v="u4">4度まで</button>
-        <button data-v="u5">5度まで</button>
-      </span>
+    <div class="status">
+      <span>進捗 <b id="progress">0 / 64</b></span>
+      <span>ミス <b id="misses">0</b></span>
+      <span>時間 <b id="timer">0.0</b> 秒</span>
+      <button class="stop" data-stop>中断</button>
     </div>
-    <div><span class="label">音部記号</span>
-      <span class="seg" id="clefSeg">
-        <button data-v="treble" class="on">ト音</button>
-        <button data-v="bass">ヘ音</button>
-        <button data-v="c">ハ音</button>
-        <button data-v="mix">ミックス</button>
-      </span>
+    <div class="board"><svg id="score" viewBox="0 0 860 214" role="img" aria-label="楽譜"></svg></div>
+  </section>
+
+  <!-- ===== コード構成音 ===== -->
+  <section id="view-chord" hidden>
+    <div class="controls">
+      <div><span class="label">出題</span>
+        <span class="seg" id="cTypeSeg">
+          <button data-v="name" class="on">コード名を見て</button>
+          <button data-v="score">楽譜を見て</button>
+        </span>
+      </div>
+      <div><span class="label">和音</span>
+        <span class="seg" id="cSetSeg">
+          <button data-v="primary" class="on">主要三和音</button>
+          <button data-v="triad">三和音</button>
+          <button data-v="seventh">四和音(7th)</button>
+          <button data-v="all">ぜんぶ</button>
+        </span>
+      </div>
+      <button class="primary" id="cStartBtn">スタート (Enter)</button>
     </div>
-    <div id="cposBox" hidden><span class="label">ハ音の位置</span>
-      <span class="seg" id="cposSeg">
-        <button data-v="alto" class="on">アルト</button>
-        <button data-v="tenor">テノール</button>
-        <button data-v="soprano">ソプラノ</button>
-        <button data-v="random">ランダム</button>
-      </span>
+    <div class="status">
+      <span>進捗 <b id="cProgress">0 / 10</b></span>
+      <span>ミス <b id="cMisses">0</b></span>
+      <span>時間 <b id="cTimer">0.0</b> 秒</span>
+      <button class="stop" data-stop>中断</button>
     </div>
-    <div><span class="label">音域</span>
-      <span class="seg" id="rangeSeg">
-        <button data-v="0" class="on">五線内</button>
-        <button data-v="1">すぐ外まで</button>
-        <button data-v="2">加線1本</button>
-        <button data-v="3">加線2本</button>
-        <button data-v="4">加線3本</button>
-      </span>
-      <span class="range-text" id="rangeText"></span>
+    <div class="board"><svg id="chordScore" viewBox="0 0 836 140" role="img" aria-label="和音の楽譜"></svg></div>
+  </section>
+
+  <!-- ===== 聴音 ===== -->
+  <section id="view-choon" hidden>
+    <div class="controls">
+      <div><span class="label">小節数</span>
+        <span class="seg" id="dBarsSeg">
+          <button data-v="2">2小節</button>
+          <button data-v="4" class="on">4小節</button>
+          <button data-v="8">8小節</button>
+        </span>
+      </div>
+      <div><span class="label">調</span>
+        <span class="seg" id="dKeySeg">
+          <button data-v="C" class="on">ハ長調</button>
+          <button data-v="G">ト長調</button>
+          <button data-v="F">ヘ長調</button>
+          <button data-v="D">ニ長調</button>
+          <button data-v="Bb">変ロ長調</button>
+          <button data-v="A">イ長調</button>
+          <button data-v="Eb">変ホ長調</button>
+          <button data-v="random">ランダム</button>
+        </span>
+      </div>
+      <div><span class="label">速さ</span>
+        <span class="seg" id="dTempoSeg">
+          <button data-v="60">ゆっくり</button>
+          <button data-v="76" class="on">ふつう</button>
+          <button data-v="96">はやめ</button>
+        </span>
+      </div>
+      <div><span class="label">最初の音</span>
+        <span class="seg" id="dGivenSeg">
+          <button data-v="on" class="on">教える</button>
+          <button data-v="off">教えない</button>
+        </span>
+      </div>
+      <button class="primary" id="dStartBtn">スタート (Enter)</button>
     </div>
-    <div><span class="label">入力ガイド</span>
+    <div class="status">
+      <span><b id="dKeyName">ハ長調</b></span>
+      <span>書いた音 <b id="dProgress">0 / 13</b></span>
+      <span>再生 <b id="dPlays">0</b> 回</span>
+      <button class="stop" data-stop>中断</button>
+    </div>
+    <div class="board"><svg id="choonScore" viewBox="0 0 650 130" role="img" aria-label="聴音の五線"></svg></div>
+    <div class="actions">
+      <button class="sec" id="dKeyBtn" disabled>調を聴く</button>
+      <button class="sec" id="dMelBtn" disabled>旋律を聴く (Space)</button>
+      <button class="sec" id="dBackBtn" disabled>1音消す</button>
+      <button class="sec" id="dUpBtn" disabled>オクターブ↑</button>
+      <button class="sec" id="dDownBtn" disabled>オクターブ↓</button>
+      <button class="primary" id="dCheckBtn" disabled>答え合わせ (Enter)</button>
+    </div>
+  </section>
+
+  <!-- ===== 共通の入力 ===== -->
+  <div class="input-line">
+    <span>入力:</span><span class="buffer" id="buffer"></span>
+    <span class="ime" id="imeWarn" hidden>日本語入力(IME)をオフにしてください</span>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="common">
+    <div><span class="label">入力ボタン</span>
       <span class="seg" id="padSeg">
         <button data-v="off">非表示</button>
         <button data-v="on" class="on">表示</button>
       </span>
     </div>
-    <div><span class="label">音</span>
+    <div id="padOrderBox"><span class="label">ボタンの並び</span>
+      <span class="seg" id="padOrderSeg">
+        <button data-v="kana" class="on">あいうえお順</button>
+        <button data-v="scale">音階順</button>
+      </span>
+    </div>
+    <div><span class="label">効果音</span>
       <span class="seg" id="soundSeg">
         <button data-v="on" class="on">ON</button>
         <button data-v="off">OFF</button>
       </span>
     </div>
-    <button class="primary" id="startBtn">スタート (Enter)</button>
   </div>
 
-  <div class="status">
-    <span>進捗 <b id="progress">0 / 64</b></span>
-    <span>ミス <b id="misses">0</b></span>
-    <span>時間 <b id="timer">0.0</b> 秒</span>
-    <button class="stop" id="stopBtn">中断</button>
+  <div class="help">
+    <p id="romajiGuide">ローマ字で入力します:
+      <kbd>si</kbd>/<kbd>shi</kbd>/<kbd>ti</kbd> シ　<kbd>so</kbd> ソ　<kbd>do</kbd> ド　<kbd>fa</kbd> ファ　<kbd>mi</kbd> ミ　<kbd>ra</kbd>/<kbd>la</kbd> ラ　<kbd>re</kbd> レ</p>
+    <p data-help="fudoku">蛇モードは、隣り合う音から「蛇の幅」で選んだ度数の音で上下に連なって出題されます(固定はその度数だけ、「〜まで」は2度からその度数まで)。ハ音記号は、ドの位置がアルト(第3線)・テノール(第4線)・ソプラノ(第1線)になります。<kbd>Esc</kbd> で中断します。</p>
+    <p data-help="chord" hidden>ハ長調の和音が10個出題されます。和音の音を<b>根音から上へ順に</b>入力してください(例: C → ド・ミ・ソ、G7 → ソ・シ・レ・ファ)。「楽譜を見て」は五線に書かれた和音を下から読みます。主要三和音は C・F・G・G7(I・IV・V・V7)です。</p>
+    <p data-help="choon" hidden>スタートすると、まず調の和音(I–IV–V7–I)が鳴り、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは4分音符で、最後は全音符です。</p>
   </div>
-
-  <div class="board"><svg id="score" viewBox="0 0 860 214" role="img" aria-label="楽譜"></svg></div>
-
-  <div class="input-line">
-    <span>入力:</span><span class="buffer" id="buffer"></span>
-    <span class="ime" id="imeWarn" hidden>日本語入力(IME)をオフにしてください</span>
-  </div>
-
-  <div class="pad" id="pad" hidden></div>
-  <div class="pad-order" id="padOrderBox"><span class="label">ボタンの並び</span>
-    <span class="seg" id="padOrderSeg">
-      <button data-v="kana" class="on">あいうえお順</button>
-      <button data-v="scale">音階順</button>
-    </span>
-  </div>
-
-  <p class="help">
-    <span id="romajiGuide" hidden>ローマ字で入力します:
-    <kbd>si</kbd>/<kbd>shi</kbd>/<kbd>ti</kbd> シ　<kbd>so</kbd> ソ　<kbd>do</kbd> ド　<kbd>fa</kbd> ファ　<kbd>mi</kbd> ミ　<kbd>ra</kbd>/<kbd>la</kbd> ラ　<kbd>re</kbd> レ<br></span>
-    蛇モードは、隣り合う音から「蛇の幅」で選んだ度数の音で上下に連なって出題されます(固定はその度数だけ、「〜まで」は2度からその度数まで)。ハ音記号は、ドの位置がアルト(第3線)・テノール(第4線)・ソプラノ(第1線)になります。<kbd>Esc</kbd> で中断します。
-  </p>
 </main>
 
 <div class="overlay" id="overlay">
   <div class="result">
-    <h2>結果</h2>
+    <h2 id="rTitle">結果</h2>
     <div class="best" id="bestMsg" hidden>ベスト更新!</div>
-    <dl>
-      <dt>タイム</dt><dd id="rTime"></dd>
-      <dt>1音あたり</dt><dd id="rAvg"></dd>
-      <dt>ミス</dt><dd id="rMiss"></dd>
-      <dt>正答率</dt><dd id="rAcc"></dd>
-      <dt>ベスト</dt><dd id="rBest"></dd>
-    </dl>
+    <dl id="rList"></dl>
     <button class="primary" id="againBtn">もう一回 (Enter)</button>
     <div><button class="link" id="reviewBtn">楽譜で答え合わせ</button></div>
   </div>
@@ -200,9 +309,7 @@ const letterOf = n => ((n % 7) + 7) % 7;
 // 第1線の音。ハ音記号は C4(28) が置かれる線で決まる: ソプラノ=第1線, アルト=第3線, テノール=第4線
 const BOTTOM_LINE = { treble: 30 /* E4 */, bass: 18 /* G2 */, soprano: 28 /* C4 */, alto: 24 /* F3 */, tenor: 22 /* D3 */ };
 const staffPos = (n, clef) => n - BOTTOM_LINE[clef]; // 0=第1線 … 8=第5線
-// 出題範囲: 五線の内側のみ(加線なし)
 // 音域(五線の外へ何段はみ出すか): 0=五線内, 1=すぐ外(加線なし), 2=加線1本, 3=加線2本, 4=加線3本
-// staffPos でいうと 0..8 を下へ OUT 段、上へ OUT 段広げる(加線1本 = 2段+1段)
 const OUT_OF = { 0: 0, 1: 1, 2: 3, 3: 5, 4: 7 };
 const outOf = () => OUT_OF[settings.range];
 const rangeOf = clef => ({ min: BOTTOM_LINE[clef] - outOf(), max: BOTTOM_LINE[clef] + 8 + outOf() });
@@ -210,12 +317,12 @@ const LETTERS = 'CDEFGAB';
 const sciName = n => LETTERS[letterOf(n)] + Math.floor(n / 7);
 const rangeLabel = clef => { const r = rangeOf(clef); return `${NAMES[letterOf(r.min)]}(${sciName(r.min)})〜${NAMES[letterOf(r.max)]}(${sciName(r.max)})`; };
 const SEMI = [0, 2, 4, 5, 7, 9, 11];
-const freqOf = n => {
-  const midi = 12 * (Math.floor(n / 7) + 1) + SEMI[letterOf(n)];
-  return 440 * Math.pow(2, (midi - 69) / 12);
-};
+// acc: { letter: +1(♯) / -1(♭) } 調号による変化
+const midiOf = (n, acc = {}) => 12 * (Math.floor(n / 7) + 1) + SEMI[letterOf(n)] + (acc[letterOf(n)] || 0);
+const freqOfMidi = m => 440 * Math.pow(2, (m - 69) / 12);
+const freqOf = (n, acc) => freqOfMidi(midiOf(n, acc));
 
-/* ===== gen ===== */
+/* ===== gen(譜読み) ===== */
 const SNAKE_STEPS = { f2: [1], f3: [2], u3: [1, 2], u4: [1, 2, 3], u5: [1, 2, 3, 4] };
 const ROWS = 2, PER_ROW = 32, COUNT = ROWS * PER_ROW;
 const randInt = (a, b, rng) => a + Math.floor(rng() * (b - a + 1));
@@ -230,7 +337,7 @@ function genRandom({ min, max, count, rng }) {
   return out;
 }
 
-// 蛇: 2度 or 3度ずつ上下に連なる。端で折り返し、ときどき向きを変える
+// 蛇: 決めた度数ずつ上下に連なる。端で折り返し、ときどき向きを変える
 function genSnake({ min, max, count, rng, steps = [1, 2], turnProb = 0.2 }) {
   let cur = randInt(min, max, rng);
   let dir = rng() < 0.5 ? 1 : -1;
@@ -267,44 +374,56 @@ function createRomaji(onNote) {
   };
 }
 
-/* ===== render/staff ===== */
+/* ===== render/共通 ===== */
 const SVGNS = 'http://www.w3.org/2000/svg';
 const SP = 10;                 // 線間
-const X0 = 20, NOTE_X0 = 88, NOTE_DX = 23.5;
-// 段の縦方向: 音域が広いほど五線の上下に余白をとる
-const extentAbove = () => Math.max(20, outOf() * (SP / 2) + 8);  // 第5線より上
-const extentBelow = () => Math.max(20, outOf() * (SP / 2) + 8);  // 第1線より下
-const labelOffset = () => Math.max(28, extentBelow() + 10);       // 第1線から音名まで
-const rowH = () => extentAbove() + 4 * SP + labelOffset() + 12;
-const firstTop = () => 12 + extentAbove();
-// 表示レイアウト: 画面幅に合わせて1段の音数(32/16/8)を選ぶ。線間が MIN_SP_PX 以上になる最大の音数
+const X0 = 20;
+// 画面幅に対して線間が MIN_SP_PX 以上になる、いちばん詰めたレイアウトを選ぶ
 const MIN_SP_PX = 6.5;
-const staffWOf = perRow => (NOTE_X0 - X0) + (perRow - 1) * NOTE_DX + 23;
-const vbWOf = perRow => X0 + staffWOf(perRow) + 20;
-function chooseLayout(widthPx) {
-  for (const perRow of [32, 16, 8]) {
-    if (SP * widthPx / vbWOf(perRow) >= MIN_SP_PX) return perRow;
-  }
-  return 8;
-}
+const fits = (widthPx, vbW) => SP * widthPx / vbW >= MIN_SP_PX;
 const el = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(SVGNS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
   if (parent) parent.appendChild(e);
   return e;
 };
-// 段の Y 座標: staffPos 0(第1線) が一番下
-const rowTop = row => firstTop() + row * rowH(); // 各段の第5線のY
-const yOf = (row, pos) => rowTop(row) + 4 * SP - pos * (SP / 2);
+const text = (parent, attrs, s) => { const t = el('text', attrs, parent); t.textContent = s; return t; };
+// top = 第5線のY。staffPos 0(第1線) が一番下
+const yAt = (top, pos) => top + 4 * SP - pos * (SP / 2);
 
-function drawTreble(g, top) {
+function drawStaffLines(g, top, x1, x2) {
+  for (let i = 0; i < 5; i++) el('line', { class: 'staffline', x1, x2, y1: top + i * SP, y2: top + i * SP }, g);
+  el('line', { class: 'barline', x1, x2: x1, y1: top, y2: top + 4 * SP }, g);
+}
+function drawBarline(g, top, x, thick = false) {
+  el('line', { class: thick ? 'barline thick' : 'barline', x1: x, x2: x, y1: top, y2: top + 4 * SP }, g);
+}
+// 加線: 五線の外の音には、音符の位置まで1段おき(偶数位置)に短い線を引く
+function drawLedgers(g, top, x, pos) {
+  for (let lp = -2; lp >= pos; lp -= 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yAt(top, lp), y2: yAt(top, lp) }, g);
+  for (let lp = 10; lp <= pos; lp += 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yAt(top, lp), y2: yAt(top, lp) }, g);
+}
+function drawQuarter(g, top, x, pos, cls = '') {
+  const y = yAt(top, pos);
+  const ng = el('g', { class: ('note ' + cls).trim() }, g);
+  el('ellipse', { cx: x, cy: y, rx: 6.4, ry: 4.6, transform: `rotate(-20 ${x} ${y})` }, ng);
+  const up = pos < 4;
+  const sx = up ? x + 5.6 : x - 5.6;
+  el('line', { class: 'stem', x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: y + (up ? -33 : 33) }, ng);
+  return ng;
+}
+function drawWhole(g, top, x, pos, cls = '') {
+  const y = yAt(top, pos);
+  return el('ellipse', { class: ('whole ' + cls).trim(), cx: x, cy: y, rx: 6.6, ry: 4.3, transform: `rotate(-20 ${x} ${y})` }, g);
+}
+
+function drawTreble(g, top, x0 = X0) {
   // 第2線(ソ)を中心に巻く
   const gy = top + 3 * SP;
-  const p = el('path', { class: 'clef', 'stroke-width': 2.6, transform: `translate(${X0 + 22},${gy})`,
+  el('path', { class: 'clef', 'stroke-width': 2.6, transform: `translate(${x0 + 22},${gy})`,
     d: 'M -4 26 C -4 32, 4 33, 5 27 L 2 -36 C 1 -46, 10 -50, 11 -40 C 12 -28, -12 -18, -12 2 '
      + 'C -12 14, 4 18, 9 10 C 13 3, 7 -6, 0 -5 C -6 -4, -6 4, -1 5' }, g);
-  el('circle', { class: 'clefdot', cx: X0 + 20, cy: gy + 25, r: 3.6 }, g);
-  return p;
+  el('circle', { class: 'clefdot', cx: x0 + 20, cy: gy + 25, r: 3.6 }, g);
 }
 function drawBass(g, top) {
   // 第4線(ファ)を挟む2つの点
@@ -315,7 +434,6 @@ function drawBass(g, top) {
   el('circle', { class: 'clefdot', cx: X0 + 40, cy: fy - SP / 2, r: 2.2 }, g);
   el('circle', { class: 'clefdot', cx: X0 + 40, cy: fy + SP / 2, r: 2.2 }, g);
 }
-
 // ハ音記号: 2本の縦線と、ドの線を挟む上下2つのふくらみ
 const C_LINE = { soprano: 0, alto: 2, tenor: 3 }; // 第1線から何本目(0始まり)
 function drawCClef(g, top, clef) {
@@ -332,6 +450,120 @@ function drawCClef(g, top, clef) {
   el('circle', { class: 'clefdot', cx: x + 19.5, cy: cy - 15, r: 3 }, g);
   el('circle', { class: 'clefdot', cx: x + 19.5, cy: cy + 15, r: 3 }, g);
 }
+// 調号の♯と♭
+function drawSharp(g, x, y) {
+  el('line', { class: 'acc', 'stroke-width': 1.2, x1: x - 1.8, x2: x - 1.8, y1: y - 8, y2: y + 9 }, g);
+  el('line', { class: 'acc', 'stroke-width': 1.2, x1: x + 1.8, x2: x + 1.8, y1: y - 9, y2: y + 8 }, g);
+  el('line', { class: 'acc', 'stroke-width': 2.6, x1: x - 4, x2: x + 4, y1: y - 1.5, y2: y - 4 }, g);
+  el('line', { class: 'acc', 'stroke-width': 2.6, x1: x - 4, x2: x + 4, y1: y + 4, y2: y + 1.5 }, g);
+}
+function drawFlat(g, x, y) {
+  el('line', { class: 'acc', 'stroke-width': 1.3, x1: x - 3, x2: x - 3, y1: y - 13, y2: y + 4 }, g);
+  el('path', { class: 'acc', 'stroke-width': 1.8, d: `M ${x - 3} ${y + 4} C ${x + 6} ${y - 1}, ${x + 4} ${y - 6}, ${x - 3} ${y - 1}` }, g);
+}
+
+/* ===== audio ===== */
+let actx = null, master = null, voices = [];
+function ctx() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = actx.createDynamicsCompressor();
+    master = actx.createGain(); master.gain.value = 0.7;
+    master.connect(comp).connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+// ピアノ風の音: 三角波+倍音のサイン波、すぐ立ち上がってゆっくり減衰
+function tone(freq, start, dur, vol = 0.22) {
+  try {
+    const c = ctx();
+    const g = c.createGain();
+    const o1 = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain();
+    o1.type = 'triangle'; o1.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 2; g2.gain.value = 0.25;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol * 0.35, start + Math.min(dur, 0.9));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.3);
+    o1.connect(g); o2.connect(g2).connect(g); g.connect(master);
+    o1.start(start); o2.start(start); o1.stop(start + dur + 0.35); o2.stop(start + dur + 0.35);
+    voices.push(o1, o2);
+  } catch (e) { /* 音なしで続行 */ }
+}
+function stopAllSound() {
+  voices.forEach(v => { try { v.stop(); } catch (e) {} });
+  voices = [];
+}
+// 効果音(正解・不正解)。「効果音 OFF」で鳴らさない
+function beep(freq, ok = true) {
+  if (!settings.sound) return;
+  try {
+    const c = ctx(), t = c.currentTime;
+    if (ok) { tone(freq, t, 0.3, 0.2); return; }
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'square'; o.frequency.value = 110;
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.2);
+  } catch (e) {}
+}
+
+/* ===== 共通の状態と画面 ===== */
+const settings = {
+  view: 'fudoku', sound: true, pad: true, padOrder: 'kana',
+  // 譜読み
+  mode: 'random', clef: 'treble', cpos: 'alto', width: 'u3', range: 0,
+  // コード構成音
+  cType: 'name', cSet: 'primary',
+  // 聴音
+  dBars: 4, dKey: 'C', dTempo: 76, dGiven: true,
+};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? Number(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} },
+};
+
+// 結果画面(3モード共通)
+let onAgain = null, resultTimer = null;
+function showResult({ title = '結果', rows, best = false, again, review = '楽譜で答え合わせ' }) {
+  $('rTitle').textContent = title;
+  $('rList').textContent = '';
+  rows.forEach(([dt, dd]) => {
+    const a = document.createElement('dt'); a.textContent = dt;
+    const b = document.createElement('dd'); b.textContent = dd;
+    $('rList').append(a, b);
+  });
+  $('bestMsg').hidden = !best;
+  $('reviewBtn').textContent = review;
+  onAgain = again;
+  clearTimeout(resultTimer);
+  resultTimer = setTimeout(() => $('overlay').classList.add('show'), 250);
+}
+// 開く途中(250ms待ち)の結果画面も取り消す
+const hideResult = () => { clearTimeout(resultTimer); $('overlay').classList.remove('show'); };
+const resultShown = () => $('overlay').classList.contains('show');
+
+/* =====================================================================
+   譜読みモード
+   ===================================================================== */
+const NOTE_X0 = 88, NOTE_DX = 23.5;
+const extentAbove = () => Math.max(20, outOf() * (SP / 2) + 8);  // 第5線より上
+const extentBelow = () => Math.max(20, outOf() * (SP / 2) + 8);  // 第1線より下
+const labelOffset = () => Math.max(28, extentBelow() + 10);       // 第1線から音名まで
+const rowH = () => extentAbove() + 4 * SP + labelOffset() + 12;
+const firstTop = () => 12 + extentAbove();
+const staffWOf = perRow => (NOTE_X0 - X0) + (perRow - 1) * NOTE_DX + 23;
+const vbWOf = perRow => X0 + staffWOf(perRow) + 20;
+function chooseLayout(widthPx) {
+  for (const perRow of [32, 16, 8]) if (fits(widthPx, vbWOf(perRow))) return perRow;
+  return 8;
+}
+const rowTop = row => firstTop() + row * rowH(); // 各段の第5線のY
+
+const game = { state: 'idle', notes: [], clefs: Array(ROWS).fill('treble'), cursor: 0, misses: 0, missed: [], flashNg: false, t0: 0, elapsed: 0 };
+const svg = $('score');
+let timerId = null, ngTimer = null;
 
 function render(svg, game) {
   svg.textContent = '';
@@ -345,9 +577,8 @@ function render(svg, game) {
     const clef = game.clefs[Math.floor(row * perRow / PER_ROW)];
     const top = rowTop(row);
     const g = el('g', {}, root);
-    for (let i = 0; i < 5; i++) el('line', { class: 'staffline', x1: X0, x2: X0 + STAFF_W, y1: top + i * SP, y2: top + i * SP }, g);
-    el('line', { class: 'staffline', x1: X0, x2: X0, y1: top, y2: top + 4 * SP }, g);
-    el('line', { class: 'staffline', x1: X0 + STAFF_W, x2: X0 + STAFF_W, y1: top, y2: top + 4 * SP }, g);
+    drawStaffLines(g, top, X0, X0 + STAFF_W);
+    drawBarline(g, top, X0 + STAFF_W);
     if (clef === 'treble') drawTreble(g, top);
     else if (clef === 'bass') drawBass(g, top);
     else drawCClef(g, top, clef);
@@ -358,51 +589,23 @@ function render(svg, game) {
       if (n === undefined) continue;
       const x = NOTE_X0 + j * NOTE_DX;
       const pos = staffPos(n, clef);
-      const y = yOf(row, pos);
       if (idx === game.cursor && game.state === 'playing') {
         el('rect', { class: 'cursor', x: x - 11, y: top - extentAbove(), width: 22, height: extentAbove() + 4 * SP + extentBelow(), rx: 6 }, g);
       }
-      const cls = ['note'];
+      const cls = [];
       if (idx < game.cursor) cls.push('done');
       if (game.missed[idx]) cls.push('missed');
-      if (idx === game.cursor && game.flashNg) cls.push('ng');
-      // 加線: 五線の外の音には、音符の位置まで1段おき(偶数位置)に短い線を引く
-      for (let lp = -2; lp >= pos; lp -= 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yOf(row, lp), y2: yOf(row, lp) }, g);
-      for (let lp = 10; lp <= pos; lp += 2) el('line', { class: 'ledger', x1: x - 8.5, x2: x + 8.5, y1: yOf(row, lp), y2: yOf(row, lp) }, g);
-      const ng = el('g', { class: cls.join(' ') }, g);
-      el('ellipse', { cx: x, cy: y, rx: 6.4, ry: 4.6, transform: `rotate(-20 ${x} ${y})` }, ng);
-      const up = pos < 4;
-      const sx = up ? x + 5.6 : x - 5.6;
-      el('line', { class: 'stem', x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: y + (up ? -33 : 33) }, ng);
-      if (idx === game.cursor && game.flashNg) ng.classList.add('shake');
+      if (idx === game.cursor && game.flashNg) cls.push('ng', 'shake');
+      drawLedgers(g, top, x, pos);
+      drawQuarter(g, top, x, pos, cls.join(' '));
       // 音名: 答えた音の下に表示(結果画面では全音)
-      const showLabel = game.state === 'result' || idx < game.cursor;
-      if (showLabel) {
-        const t = el('text', { class: game.missed[idx] ? 'answer miss' : 'answer', x, y: top + 4 * SP + labelOffset() }, g);
-        t.textContent = NAMES[letterOf(n)];
+      if (game.state === 'result' || idx < game.cursor) {
+        text(g, { class: game.missed[idx] ? 'answer miss' : 'answer', x, y: top + 4 * SP + labelOffset() }, NAMES[letterOf(n)]);
       }
     }
   }
 }
 
-/* ===== audio ===== */
-let actx = null;
-function beep(freq, ok = true) {
-  if (!settings.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = ok ? 'triangle' : 'square';
-    o.frequency.value = ok ? freq : 110;
-    const t = actx.currentTime;
-    g.gain.setValueAtTime(ok ? 0.25 : 0.06, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + (ok ? 0.35 : 0.15));
-    o.connect(g).connect(actx.destination);
-    o.start(t); o.stop(t + 0.4);
-  } catch (e) { /* 音なしで続行 */ }
-}
-
-/* ===== storage ===== */
 const bestKey = () => {
   // 3度まで/4度までは以前のキー(snake3/snake4)を引き継ぐ
   const w = { u3: '3', u4: '4' }[settings.width] || settings.width;
@@ -411,15 +614,6 @@ const bestKey = () => {
   const range = settings.range ? `.r${settings.range}` : '';
   return `fudoku64.best.${mode}.${clef}${range}`;
 };
-const loadBest = () => { try { const v = localStorage.getItem(bestKey()); return v ? Number(v) : null; } catch (e) { return null; } };
-const saveBest = v => { try { localStorage.setItem(bestKey(), String(v)); } catch (e) {} };
-
-/* ===== game/session ===== */
-const settings = { mode: 'random', clef: 'treble', sound: true, pad: true, cpos: 'alto', width: 'u3', padOrder: 'kana', range: 0 };
-const game = { state: 'idle', notes: [], clefs: Array(ROWS).fill('treble'), cursor: 0, misses: 0, missed: [], flashNg: false, t0: 0, elapsed: 0 };
-const $ = id => document.getElementById(id);
-const svg = $('score');
-let timerId = null, ngTimer = null;
 
 function newProblem() {
   const rng = Math.random;
@@ -429,7 +623,6 @@ function newProblem() {
     return settings.clef;
   };
   const clefs = Array.from({ length: ROWS }, clefOfBlock);
-  // 蛇の幅(全音階の段数): 2度=1, 3度=2, 4度=3, 5度=4
   const steps = SNAKE_STEPS[settings.width];
   const gen = settings.mode === 'snake' ? o => genSnake({ ...o, steps }) : genRandom;
   let notes;
@@ -440,7 +633,7 @@ function newProblem() {
   }
   Object.assign(game, { state: 'playing', notes, clefs, cursor: 0, misses: 0, missed: [], flashNg: false, t0: performance.now(), elapsed: 0 });
   romaji.reset();
-  $('overlay').classList.remove('show');
+  hideResult();
   clearInterval(timerId);
   timerId = setInterval(() => { game.elapsed = (performance.now() - game.t0) / 1000; $('timer').textContent = game.elapsed.toFixed(1); }, 100);
   update();
@@ -471,17 +664,20 @@ function finish() {
   game.state = 'result';
   update();
   const t = game.elapsed;
-  const prev = loadBest();
+  const prev = store.get(bestKey());
   const isBest = game.misses === 0 && (prev === null || t < prev);
-  if (isBest) saveBest(t);
+  if (isBest) store.set(bestKey(), t);
   const best = isBest ? t : prev;
-  $('rTime').textContent = t.toFixed(2) + ' 秒';
-  $('rAvg').textContent = (t / COUNT).toFixed(2) + ' 秒';
-  $('rMiss').textContent = game.misses + ' 回';
-  $('rAcc').textContent = Math.round(COUNT / (COUNT + game.misses) * 100) + ' %';
-  $('rBest').textContent = best !== null ? best.toFixed(2) + ' 秒(ノーミス)' : '—';
-  $('bestMsg').hidden = !isBest;
-  setTimeout(() => $('overlay').classList.add('show'), 250);
+  showResult({
+    rows: [
+      ['タイム', t.toFixed(2) + ' 秒'],
+      ['1音あたり', (t / COUNT).toFixed(2) + ' 秒'],
+      ['ミス', game.misses + ' 回'],
+      ['正答率', Math.round(COUNT / (COUNT + game.misses) * 100) + ' %'],
+      ['ベスト', best !== null ? best.toFixed(2) + ' 秒(ノーミス)' : '—'],
+    ],
+    best: isBest, again: newProblem,
+  });
 }
 
 function abort() {
@@ -492,30 +688,13 @@ function abort() {
 }
 
 function update() {
-  document.body.classList.toggle('playing', game.state === 'playing');
   render(svg, game);
-  $('pad').hidden = !settings.pad;
-  $('padOrderBox').hidden = !settings.pad;
-  $('romajiGuide').hidden = !settings.pad;
   $('progress').textContent = `${game.cursor} / ${COUNT}`;
   $('misses').textContent = game.misses;
   $('timer').textContent = game.elapsed.toFixed(1);
-  $('buffer').textContent = romaji.buffer;
+  refreshChrome();
 }
 
-const romaji = createRomaji(answer);
-
-/* ===== UI wiring ===== */
-function bindSeg(id, key, map = v => v) {
-  $(id).addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    settings[key] = map(b.dataset.v);
-    if (['mode', 'clef', 'cpos', 'width', 'range'].includes(key)) abort(); else update();
-    syncSubControls();
-    b.blur();
-  });
-}
 function syncSubControls() {
   $('widthBox').hidden = settings.mode !== 'snake';
   $('cposBox').hidden = settings.clef !== 'c';
@@ -525,17 +704,490 @@ function syncSubControls() {
   const JP = { treble: 'ト音', bass: 'ヘ音', alto: 'アルト', tenor: 'テノール', soprano: 'ソプラノ' };
   $('rangeText').textContent = shown.map(c => (shown.length > 1 ? JP[c] + ' ' : '') + rangeLabel(c)).join(' / ');
 }
-bindSeg('modeSeg', 'mode');
-bindSeg('widthSeg', 'width');
-bindSeg('cposSeg', 'cpos');
-bindSeg('rangeSeg', 'range', v => Number(v));
-bindSeg('clefSeg', 'clef');
-bindSeg('soundSeg', 'sound', v => v === 'on');
-bindSeg('padSeg', 'pad', v => v === 'on');
+
+/* =====================================================================
+   コード構成音クイズ(ハ長調のダイアトニック和音)
+   ===================================================================== */
+// root: 根音の letter(0=ド)、size: 3=三和音 / 4=四和音。構成音は根音から3度ずつ積む
+const CHORD_DEFS = {
+  triad: [
+    { root: 0, size: 3, name: 'C', deg: 'I' }, { root: 1, size: 3, name: 'Dm', deg: 'II' },
+    { root: 2, size: 3, name: 'Em', deg: 'III' }, { root: 3, size: 3, name: 'F', deg: 'IV' },
+    { root: 4, size: 3, name: 'G', deg: 'V' }, { root: 5, size: 3, name: 'Am', deg: 'VI' },
+    { root: 6, size: 3, name: 'Bm(♭5)', deg: 'VII' },
+  ],
+  seventh: [
+    { root: 0, size: 4, name: 'CM7', deg: 'I7' }, { root: 1, size: 4, name: 'Dm7', deg: 'II7' },
+    { root: 2, size: 4, name: 'Em7', deg: 'III7' }, { root: 3, size: 4, name: 'FM7', deg: 'IV7' },
+    { root: 4, size: 4, name: 'G7', deg: 'V7' }, { root: 5, size: 4, name: 'Am7', deg: 'VI7' },
+    { root: 6, size: 4, name: 'Bm7(♭5)', deg: 'VII7' },
+  ],
+};
+CHORD_DEFS.primary = [CHORD_DEFS.triad[0], CHORD_DEFS.triad[3], CHORD_DEFS.triad[4], CHORD_DEFS.seventh[4]];
+CHORD_DEFS.all = [...CHORD_DEFS.triad, ...CHORD_DEFS.seventh];
+const CHORD_COUNT = 10;
+const chordTones = c => [0, 2, 4, 6].slice(0, c.size).map(s => 28 + c.root + s); // 根音は C4〜B4
+
+const cGame = { state: 'idle', chords: [], ci: 0, ti: 0, misses: 0, missed: [], flashNg: false, t0: 0, elapsed: 0 };
+let cTimerId = null, cNgTimer = null;
+
+const C_SLOT_W = 75, C_HEAD = 50, C_ABOVE = 42, C_BELOW = 20;
+const cRowH = () => C_ABOVE + 4 * SP + C_BELOW + 26;
+const cVbW = perRow => X0 + C_HEAD + perRow * C_SLOT_W + 16;
+const cLayout = w => fits(w, cVbW(10)) ? 10 : 5;
+
+function renderChord() {
+  const s = $('chordScore');
+  s.textContent = '';
+  const perRow = cLayout(s.clientWidth || 836);
+  const rows = Math.ceil(CHORD_COUNT / perRow);
+  s.setAttribute('viewBox', `0 0 ${cVbW(perRow)} ${12 + rows * cRowH()}`);
+  for (let row = 0; row < rows; row++) {
+    const top = 12 + C_ABOVE + row * cRowH();
+    const g = el('g', {}, s);
+    const xEnd = X0 + C_HEAD + perRow * C_SLOT_W;
+    drawStaffLines(g, top, X0, xEnd);
+    drawTreble(g, top);
+    for (let j = 0; j < perRow; j++) {
+      const i = row * perRow + j;
+      const xs = X0 + C_HEAD + j * C_SLOT_W;
+      drawBarline(g, top, xs + C_SLOT_W, i === CHORD_COUNT - 1);
+      const c = cGame.chords[i];
+      if (!c) continue;
+      const x = xs + C_SLOT_W / 2;
+      const tones = chordTones(c);
+      const done = i < cGame.ci, cur = i === cGame.ci && cGame.state === 'playing';
+      if (cur) el('rect', { class: 'cursor', x: xs + 6, y: top - C_ABOVE + 2, width: C_SLOT_W - 12, height: C_ABOVE + 4 * SP + C_BELOW + 20, rx: 6 }, g);
+      // コード名: 「コード名を見て」は常に表示、「楽譜を見て」は答えたあと(と結果画面)に表示
+      const showName = settings.cType === 'name' || done || cGame.state === 'result';
+      text(g, { class: 'chord-name', x, y: top - 24 }, showName ? c.name : '?');
+      // 音符: 「楽譜を見て」は最初から全部、「コード名を見て」は答えた音だけ書く
+      const answered = done || cGame.state === 'result' ? c.size : cur ? cGame.ti : 0;
+      tones.forEach((n, k) => {
+        const visible = settings.cType === 'score' || k < answered;
+        if (!visible) return;
+        const pos = staffPos(n, 'treble');
+        const cls = [];
+        if (k < answered) cls.push('done');
+        if (cGame.missed[i] && k < answered && (done || cGame.state === 'result')) cls.push('missed');
+        if (cur && k === cGame.ti && cGame.flashNg && settings.cType === 'score') cls.push('ng');
+        drawLedgers(g, top, x, pos);
+        drawWhole(g, top, x, pos, cls.join(' '));
+      });
+      // 答えた構成音の音名
+      if (answered > 0) {
+        text(g, { class: cGame.missed[i] ? 'answer miss' : 'answer', x, y: top + 4 * SP + C_BELOW + 8 },
+          tones.slice(0, answered).map(n => NAMES[letterOf(n)]).join('・'));
+      }
+      if (cur && cGame.flashNg && settings.cType === 'name') {
+        text(g, { class: 'mark ng', x, y: top + 4 * SP + C_BELOW + 20 }, '×');
+      }
+    }
+  }
+}
+
+const cBestKey = () => `fuyomi.chord.best.${settings.cSet}.${settings.cType}`;
+
+function cStart() {
+  const defs = CHORD_DEFS[settings.cSet];
+  const chords = [];
+  while (chords.length < CHORD_COUNT) {
+    const c = pick(defs, Math.random);
+    if (c !== chords[chords.length - 1]) chords.push(c); // 同じ和音の連続は避ける
+  }
+  Object.assign(cGame, { state: 'playing', chords, ci: 0, ti: 0, misses: 0, missed: [], flashNg: false, t0: performance.now(), elapsed: 0 });
+  romaji.reset();
+  hideResult();
+  clearInterval(cTimerId);
+  cTimerId = setInterval(() => { cGame.elapsed = (performance.now() - cGame.t0) / 1000; $('cTimer').textContent = cGame.elapsed.toFixed(1); }, 100);
+  cUpdate();
+}
+
+function cAnswer(letter) {
+  if (cGame.state !== 'playing') return;
+  const c = cGame.chords[cGame.ci];
+  const tones = chordTones(c);
+  const n = tones[cGame.ti];
+  if (letter === letterOf(n)) {
+    cGame.ti++;
+    cGame.flashNg = false;
+    if (cGame.ti >= c.size) {
+      // 和音が完成したら和音を鳴らす
+      if (settings.sound) { const t = ctx().currentTime; tones.forEach(m => tone(freqOf(m), t, 0.7, 0.13)); }
+      cGame.ci++; cGame.ti = 0;
+      if (cGame.ci >= CHORD_COUNT) return cFinish();
+    } else {
+      beep(freqOf(n), true);
+    }
+  } else {
+    beep(0, false);
+    cGame.misses++;
+    cGame.missed[cGame.ci] = true;
+    cGame.flashNg = true;
+    clearTimeout(cNgTimer);
+    cNgTimer = setTimeout(() => { cGame.flashNg = false; cUpdate(); }, 300);
+  }
+  cUpdate();
+}
+
+function cFinish() {
+  clearInterval(cTimerId);
+  cGame.elapsed = (performance.now() - cGame.t0) / 1000;
+  cGame.state = 'result';
+  cUpdate();
+  const t = cGame.elapsed;
+  const tones = cGame.chords.reduce((a, c) => a + c.size, 0);
+  const prev = store.get(cBestKey());
+  const isBest = cGame.misses === 0 && (prev === null || t < prev);
+  if (isBest) store.set(cBestKey(), t);
+  const best = isBest ? t : prev;
+  showResult({
+    rows: [
+      ['タイム', t.toFixed(2) + ' 秒'],
+      ['1和音あたり', (t / CHORD_COUNT).toFixed(2) + ' 秒'],
+      ['ミス', cGame.misses + ' 回'],
+      ['正答率', Math.round(tones / (tones + cGame.misses) * 100) + ' %'],
+      ['ベスト', best !== null ? best.toFixed(2) + ' 秒(ノーミス)' : '—'],
+    ],
+    best: isBest, again: cStart,
+  });
+}
+
+function cAbort() { clearInterval(cTimerId); cGame.state = 'idle'; romaji.reset(); cUpdate(); }
+
+function cUpdate() {
+  renderChord();
+  $('cProgress').textContent = `${Math.min(cGame.ci, CHORD_COUNT)} / ${CHORD_COUNT}`;
+  $('cMisses').textContent = cGame.misses;
+  $('cTimer').textContent = cGame.elapsed.toFixed(1);
+  refreshChrome();
+}
+
+/* =====================================================================
+   聴音クイズ(長調・ト音記号・4/4拍子)
+   ===================================================================== */
+// tonic: 主音の通し番号、acc: 調号で変わる letter、sig: 調号の [記号, 五線上の位置]
+const KEYS = {
+  C:  { name: 'ハ長調',   tonic: 28, acc: {}, sig: [] },
+  G:  { name: 'ト長調',   tonic: 32, acc: { 3: 1 }, sig: [['#', 8]] },
+  D:  { name: 'ニ長調',   tonic: 29, acc: { 3: 1, 0: 1 }, sig: [['#', 8], ['#', 5]] },
+  A:  { name: 'イ長調',   tonic: 33, acc: { 3: 1, 0: 1, 4: 1 }, sig: [['#', 8], ['#', 5], ['#', 9]] },
+  F:  { name: 'ヘ長調',   tonic: 31, acc: { 6: -1 }, sig: [['b', 4]] },
+  Bb: { name: '変ロ長調', tonic: 34, acc: { 6: -1, 2: -1 }, sig: [['b', 4], ['b', 7]] },
+  Eb: { name: '変ホ長調', tonic: 30, acc: { 6: -1, 2: -1, 5: -1 }, sig: [['b', 4], ['b', 7], ['b', 3]] },
+};
+const KEY_IDS = Object.keys(KEYS);
+// リズム: 各小節は4分音符4つ、最後の小節だけ全音符1つ
+const slotCount = bars => 4 * (bars - 1) + 1;
+
+// 旋律: 主音・第3音・第5音から始まり、順次進行が中心(跳躍は4度まで)、最後は レ→ド か シ→ド で主音に終わる
+function genMelody(key, bars, rng = Math.random) {
+  const N = slotCount(bars);
+  const T = key.tonic;
+  // 主音の下3度〜上7度、かつ五線の加線1本まで
+  const ok = n => n - T >= -3 && n - T <= 7 && staffPos(n, 'treble') >= -3 && staffPos(n, 'treble') <= 11;
+  const mel = [T + pick([0, 0, 0, 2, 4], rng)];
+  let lastStep = 0;
+  while (mel.length < N - 2) {
+    const prev = mel[mel.length - 1];
+    // 最後の レ/シ(主音の隣)に4度以内で戻れるよう、残りの音数に応じて主音から離れすぎない
+    const reach = 1 + 2 * ((N - 2) - mel.length);
+    let next = null;
+    for (let tries = 0; tries < 80 && next === null; tries++) {
+      let step;
+      if (Math.abs(lastStep) >= 2 && rng() < 0.7) step = -Math.sign(lastStep); // 跳躍のあとは反対向きに順次進行
+      else step = pick([1, 1, 1, 1, 1, 1, 2, 2, 2, 3], rng) * (rng() < 0.5 ? 1 : -1);
+      const cand = prev + step;
+      if (!ok(cand) || Math.abs(cand - T) > reach) continue;
+      next = cand; lastStep = step;
+    }
+    if (next === null) { // 主音へ寄る(最大4度)
+      const d = T - prev, mv = Math.sign(d) * Math.min(3, Math.abs(d) - 1 || 1);
+      next = prev + mv; lastStep = mv;
+    }
+    mel.push(next);
+  }
+  if (N >= 2) {
+    const prev = mel[mel.length - 1];
+    const opts = [T + 1, T - 1].filter(n => ok(n) && n !== prev && Math.abs(n - prev) <= 3);
+    mel.push(opts.length ? pick(opts, rng) : T + 1);
+  }
+  mel.push(T);
+  return mel.slice(0, N);
+}
+
+const dGame = { state: 'idle', key: KEYS.C, keyId: 'C', bars: 4, melody: [], written: [], given: 0, plays: 0, correct: [] };
+let playEndTimer = null;
+
+// 再生: 調(I–IV–V7–I のカデンツ) と 旋律
+function playCadence(startAt) {
+  const c = ctx();
+  const t0 = startAt ?? c.currentTime + 0.05;
+  let tm = midiOf(dGame.key.tonic, dGame.key.acc);
+  if (tm > 67) tm -= 12;
+  const beat = 0.75;
+  // 右手 + 左手の根音(ピアノ教室でよく弾く形)
+  const chords = [[0, 4, 7, -12], [0, 5, 9, -7], [-1, 5, 7, -5], [0, 4, 7, -12]];
+  chords.forEach((ch, i) => {
+    const dur = i === 3 ? beat * 2 : beat;
+    ch.forEach(o => tone(freqOfMidi(tm + o), t0 + i * beat, dur, 0.12));
+  });
+  return t0 + beat * 5;
+}
+function playMelody(startAt) {
+  const c = ctx();
+  const t0 = startAt ?? c.currentTime + 0.05;
+  const q = 60 / settings.dTempo;
+  dGame.melody.forEach((n, i) => {
+    const last = i === dGame.melody.length - 1;
+    tone(freqOf(n, dGame.key.acc), t0 + i * q, last ? q * 4 : q * 0.95, 0.24);
+  });
+  dGame.plays++;
+  return t0 + q * (dGame.melody.length + 3);
+}
+
+function dStart() {
+  stopAllSound();
+  const keyId = settings.dKey === 'random' ? pick(KEY_IDS, Math.random) : settings.dKey;
+  const key = KEYS[keyId];
+  const melody = genMelody(key, settings.dBars);
+  const given = settings.dGiven ? 1 : 0;
+  Object.assign(dGame, { state: 'writing', key, keyId, bars: settings.dBars, melody, written: melody.slice(0, given), given, plays: 0, correct: [] });
+  romaji.reset();
+  hideResult();
+  // まず調を鳴らしてから旋律
+  const t = playCadence();
+  playMelody(t + 0.6);
+  dUpdate();
+}
+
+function dReplay() { if (dGame.state === 'idle') return; stopAllSound(); playMelody(); dUpdate(); }
+function dKeyPlay() { if (dGame.state === 'idle') return; stopAllSound(); playCadence(); }
+
+// 入力した音名を、前の音にいちばん近いオクターブに置く(1音目は主音の3度上を基準にする)
+function placeNear(ref, letter) {
+  const diff = ((letter - letterOf(ref)) % 7 + 7) % 7;
+  return diff <= 3 ? ref + diff : ref + diff - 7;
+}
+function dAnswer(letter) {
+  if (dGame.state !== 'writing') return;
+  const i = dGame.written.length;
+  if (i >= dGame.melody.length) return;
+  const ref = i === 0 ? dGame.key.tonic + 2 : dGame.written[i - 1];
+  const n = placeNear(ref, letter);
+  dGame.written.push(n);
+  if (settings.sound) tone(freqOf(n, dGame.key.acc), ctx().currentTime, 0.3, 0.15);
+  dUpdate();
+}
+function dBack() {
+  if (dGame.state !== 'writing') return;
+  if (dGame.written.length > dGame.given) dGame.written.pop();
+  dUpdate();
+}
+function dOctave(d) {
+  if (dGame.state !== 'writing') return;
+  const i = dGame.written.length - 1;
+  if (i < dGame.given) return;
+  const n = dGame.written[i] + 7 * d;
+  if (staffPos(n, 'treble') < -7 || staffPos(n, 'treble') > 15) return;
+  dGame.written[i] = n;
+  if (settings.sound) tone(freqOf(n, dGame.key.acc), ctx().currentTime, 0.3, 0.15);
+  dUpdate();
+}
+// 判定は音名(ドレミ)で行う。オクターブ違いは正解扱い
+function dCheck() {
+  if (dGame.state !== 'writing' || dGame.written.length < dGame.melody.length) return;
+  dGame.correct = dGame.melody.map((n, i) => letterOf(n) === letterOf(dGame.written[i]));
+  dGame.state = 'result';
+  dUpdate();
+  const judged = dGame.melody.length - dGame.given;
+  const ok = dGame.correct.filter((v, i) => v && i >= dGame.given).length;
+  const pct = Math.round(ok / judged * 100);
+  showResult({
+    title: pct === 100 ? '全問正解!' : '答え合わせ',
+    rows: [
+      ['調', dGame.key.name],
+      ['正解', `${ok} / ${judged} 音`],
+      ['正答率', pct + ' %'],
+      ['旋律の再生', dGame.plays + ' 回'],
+    ],
+    again: dStart, review: '楽譜で確認(旋律をもう一度聴けます)',
+  });
+}
+function dAbort() { stopAllSound(); dGame.state = 'idle'; dGame.written = []; dGame.melody = []; romaji.reset(); dUpdate(); }
+
+// レイアウト: 1段の小節数は4(狭い画面は2)
+const D_QW = 30, D_MW = 4 * D_QW + 8, D_ABOVE = 26, D_BELOW = 24;
+const dHeadW = key => 50 + key.sig.length * 9 + 24;
+const dVbW = (key, perRow) => X0 + dHeadW(key) + perRow * D_MW + 14;
+const dRowH = () => D_ABOVE + 4 * SP + D_BELOW + 22;
+
+function renderChoon() {
+  const s = $('choonScore');
+  s.textContent = '';
+  const key = dGame.key, bars = dGame.state === 'idle' ? settings.dBars : dGame.bars;
+  const w = s.clientWidth || 650;
+  const perRow = Math.min(bars, fits(w, dVbW(key, 4)) ? 4 : 2);
+  const rows = Math.ceil(bars / perRow);
+  s.setAttribute('viewBox', `0 0 ${dVbW(key, perRow)} ${12 + rows * dRowH()}`);
+  const N = slotCount(bars);
+  // 各音の場所(小節・拍)
+  const slotX = i => {
+    const bar = i < 4 * (bars - 1) ? Math.floor(i / 4) : bars - 1;
+    const beat = i < 4 * (bars - 1) ? i % 4 : 0;
+    const row = Math.floor(bar / perRow), col = bar % perRow;
+    return { row, x: X0 + dHeadW(key) + col * D_MW + 16 + beat * D_QW + (i === N - 1 ? 8 : 0) };
+  };
+  const tops = [];
+  for (let row = 0; row < rows; row++) {
+    const top = 12 + D_ABOVE + row * dRowH();
+    tops.push(top);
+    const g = el('g', {}, s);
+    const barsInRow = Math.min(perRow, bars - row * perRow);
+    const xEnd = X0 + dHeadW(key) + barsInRow * D_MW;
+    drawStaffLines(g, top, X0, xEnd);
+    drawTreble(g, top);
+    key.sig.forEach(([t, pos], k) => (t === '#' ? drawSharp : drawFlat)(g, X0 + 52 + k * 9, yAt(top, pos)));
+    if (row === 0) {
+      const tx = X0 + 50 + key.sig.length * 9 + 11;
+      text(g, { class: 'timesig', x: tx, y: top + 17 }, '4');
+      text(g, { class: 'timesig', x: tx, y: top + 37 }, '4');
+    }
+    for (let b = 0; b < barsInRow; b++) {
+      const last = row * perRow + b === bars - 1;
+      const bx = X0 + dHeadW(key) + (b + 1) * D_MW;
+      if (last) { drawBarline(g, top, bx - 4); drawBarline(g, top, bx, true); }
+      else drawBarline(g, top, bx);
+    }
+  }
+  if (dGame.state === 'idle') return;
+  const g = el('g', {}, s);
+  for (let i = 0; i < N; i++) {
+    const { row, x } = slotX(i);
+    const top = tops[row];
+    const whole = i === N - 1;
+    const draw = (n, cls) => {
+      const pos = staffPos(n, 'treble');
+      drawLedgers(g, top, x, pos);
+      (whole ? drawWhole : drawQuarter)(g, top, x, pos, cls);
+    };
+    const n = dGame.written[i];
+    if (dGame.state === 'writing' && i === dGame.written.length) {
+      el('rect', { class: 'cursor', x: x - 11, y: top - D_ABOVE + 2, width: 22, height: D_ABOVE + 4 * SP + D_BELOW - 4, rx: 6 }, g);
+    }
+    if (n === undefined) {
+      el('circle', { class: 'slot-dot', cx: x, cy: top + 4 * SP + 14, r: 1.8 }, g);
+      continue;
+    }
+    if (dGame.state === 'result' && i >= dGame.given) {
+      const ok = dGame.correct[i];
+      if (!ok) draw(dGame.melody[i], 'ghost'); // 正しい音を薄い緑で重ねる
+      draw(n, ok ? 'done' : 'wrong');
+      text(g, { class: ok ? 'mark ok' : 'mark ng', x, y: top + 4 * SP + D_BELOW + 6 }, ok ? '○' : '×');
+      text(g, { class: ok ? 'answer' : 'answer miss', x, y: top + 4 * SP + D_BELOW + 17 }, NAMES[letterOf(dGame.melody[i])]);
+    } else {
+      draw(n, i < dGame.given ? 'given' : '');
+    }
+  }
+}
+
+function dUpdate() {
+  renderChoon();
+  const writing = dGame.state === 'writing';
+  const N = dGame.state === 'idle' ? slotCount(settings.dBars) : dGame.melody.length;
+  $('dKeyName').textContent = dGame.state === 'idle' ? (settings.dKey === 'random' ? '調はランダム' : KEYS[settings.dKey].name) : dGame.key.name;
+  $('dProgress').textContent = `${dGame.written.length} / ${N}`;
+  $('dPlays').textContent = dGame.plays;
+  $('dKeyBtn').disabled = $('dMelBtn').disabled = dGame.state === 'idle';
+  $('dBackBtn').disabled = !writing || dGame.written.length <= dGame.given;
+  $('dUpBtn').disabled = $('dDownBtn').disabled = !writing || dGame.written.length <= dGame.given;
+  $('dCheckBtn').disabled = !writing || dGame.written.length < N;
+  refreshChrome();
+}
+// 調を選んだら、待機中の五線にもその調号を出す
+function dSyncIdleKey() {
+  if (dGame.state !== 'idle') return;
+  dGame.key = KEYS[settings.dKey === 'random' ? 'C' : settings.dKey];
+}
+
+/* =====================================================================
+   画面切り替えと入力の振り分け
+   ===================================================================== */
+const VIEWS = {
+  fudoku: { answer, start: newProblem, abort, playing: () => game.state === 'playing',
+            enter() { if (game.state !== 'playing') newProblem(); }, redraw: update },
+  chord:  { answer: cAnswer, start: cStart, abort: cAbort, playing: () => cGame.state === 'playing',
+            enter() { if (cGame.state !== 'playing') cStart(); }, redraw: cUpdate },
+  choon:  { answer: dAnswer, start: dStart, abort: dAbort, playing: () => dGame.state === 'writing',
+            enter() { if (dGame.state === 'writing') dCheck(); else dStart(); }, redraw: dUpdate },
+};
+const view = () => VIEWS[settings.view];
+
+function refreshChrome() {
+  document.body.classList.toggle('playing', view().playing());
+  $('pad').hidden = !settings.pad;
+  $('padOrderBox').hidden = !settings.pad;
+  $('romajiGuide').hidden = !settings.pad;
+  $('buffer').textContent = romaji.buffer;
+}
+
+function setView(v, fromHash = false) {
+  if (!VIEWS[v]) v = 'fudoku';
+  if (settings.view !== v) {
+    view().abort();
+    hideResult();
+  }
+  settings.view = v;
+  $('viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  for (const k in VIEWS) $('view-' + k).hidden = k !== v;
+  document.querySelectorAll('[data-help]').forEach(p => p.hidden = p.dataset.help !== v);
+  if (!fromHash) { try { location.hash = v === 'fudoku' ? '' : v; } catch (e) {} }
+  view().redraw();
+}
+
+const romaji = createRomaji(l => view().answer(l));
+
+function bindSeg(id, key, map = v => v, after) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    settings[key] = map(b.dataset.v);
+    b.blur();
+    if (after) after(); else view().redraw();
+  });
+}
+// 譜読み
+const fudokuChanged = () => { abort(); syncSubControls(); };
+bindSeg('modeSeg', 'mode', v => v, fudokuChanged);
+bindSeg('widthSeg', 'width', v => v, fudokuChanged);
+bindSeg('cposSeg', 'cpos', v => v, fudokuChanged);
+bindSeg('rangeSeg', 'range', Number, fudokuChanged);
+bindSeg('clefSeg', 'clef', v => v, fudokuChanged);
+// コード構成音
+bindSeg('cTypeSeg', 'cType', v => v, cAbort);
+bindSeg('cSetSeg', 'cSet', v => v, cAbort);
+// 聴音
+bindSeg('dBarsSeg', 'dBars', Number, dAbort);
+bindSeg('dKeySeg', 'dKey', v => v, () => { dAbort(); dSyncIdleKey(); dUpdate(); });
+bindSeg('dTempoSeg', 'dTempo', Number, () => {});
+bindSeg('dGivenSeg', 'dGiven', v => v === 'on', dAbort);
+// 共通
+bindSeg('soundSeg', 'sound', v => v === 'on', refreshChrome);
+bindSeg('padSeg', 'pad', v => v === 'on', refreshChrome);
+$('viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+
 $('startBtn').addEventListener('click', e => { e.target.blur(); newProblem(); });
-$('stopBtn').addEventListener('click', e => { e.target.blur(); abort(); });
-$('reviewBtn').addEventListener('click', () => $('overlay').classList.remove('show'));
-$('againBtn').addEventListener('click', e => { e.target.blur(); newProblem(); });
+$('cStartBtn').addEventListener('click', e => { e.target.blur(); cStart(); });
+$('dStartBtn').addEventListener('click', e => { e.target.blur(); dStart(); });
+$('dKeyBtn').addEventListener('click', e => { e.target.blur(); dKeyPlay(); });
+$('dMelBtn').addEventListener('click', e => { e.target.blur(); dReplay(); });
+$('dBackBtn').addEventListener('click', e => { e.target.blur(); dBack(); });
+$('dUpBtn').addEventListener('click', e => { e.target.blur(); dOctave(1); });
+$('dDownBtn').addEventListener('click', e => { e.target.blur(); dOctave(-1); });
+$('dCheckBtn').addEventListener('click', e => { e.target.blur(); dCheck(); });
+document.querySelectorAll('[data-stop]').forEach(b => b.addEventListener('click', e => { e.target.blur(); hideResult(); view().abort(); }));
+$('reviewBtn').addEventListener('click', hideResult);
+$('againBtn').addEventListener('click', e => { e.target.blur(); hideResult(); onAgain && onAgain(); });
 
 const pad = $('pad');
 // ボタンの並び: 初期値はあえてあいうえお順(位置で答えられないように)。音階順にも切り替えられる
@@ -548,27 +1200,33 @@ function buildPad() {
   PAD_ORDERS[settings.padOrder].forEach(i => {
     const b = document.createElement('button');
     b.textContent = NAMES[i];
-    b.addEventListener('click', () => { b.blur(); answer(i); });
+    b.addEventListener('click', () => { b.blur(); view().answer(i); });
     pad.appendChild(b);
   });
 }
 buildPad();
-$('padOrderSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $('padOrderSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  settings.padOrder = b.dataset.v;
-  b.blur();
-  buildPad();
-});
+bindSeg('padOrderSeg', 'padOrder', v => v, buildPad);
 
 window.addEventListener('keydown', e => {
   if (e.isComposing || e.key === 'Process' || e.keyCode === 229) { $('imeWarn').hidden = false; return; }
   $('imeWarn').hidden = true;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Enter') { if (game.state !== 'playing') { e.preventDefault(); newProblem(); } return; }
-  if (e.key === 'Escape') { if (game.state === 'result') { $('overlay').classList.remove('show'); return; } abort(); $('overlay').classList.remove('show'); return; }
-  if (e.key === 'Backspace') { romaji.reset(); update(); return; }
-  if (game.state !== 'playing') return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (resultShown()) { hideResult(); onAgain && onAgain(); } else view().enter();
+    return;
+  }
+  if (e.key === 'Escape') { if (resultShown()) { hideResult(); return; } hideResult(); view().abort(); return; }
+  if (settings.view === 'choon') {
+    if (e.key === ' ') { e.preventDefault(); dReplay(); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); dOctave(1); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); dOctave(-1); return; }
+  }
+  if (e.key === 'Backspace') {
+    if (romaji.buffer) romaji.reset(); else if (settings.view === 'choon') dBack();
+    refreshChrome(); return;
+  }
+  if (!view().playing()) return;
   if (/^[a-zA-Z]$/.test(e.key)) {
     e.preventDefault();
     romaji.push(e.key.toLowerCase());
@@ -576,13 +1234,15 @@ window.addEventListener('keydown', e => {
   }
 });
 
-let lastPerRow = null;
+let lastWidth = null;
 window.addEventListener('resize', () => {
-  const pr = chooseLayout(svg.clientWidth || 860);
-  if (pr !== lastPerRow) { lastPerRow = pr; update(); }
+  const w = Math.round(document.querySelector('main').clientWidth / 40);
+  if (w !== lastWidth) { lastWidth = w; view().redraw(); }
 });
+window.addEventListener('hashchange', () => setView(location.hash.slice(1), true));
+
 syncSubControls();
-update();
+setView(location.hash.slice(1), true);
 </script>
 </body>
 </html>
