@@ -1045,12 +1045,13 @@ function playScale(startAt) {
   const key = dGame.key;
   const base = keyMidi(key, key.tonic) > 67 ? key.tonic - 7 : key.tonic;
   const notes = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0].map(d => base + d);
-  const step = 60 / settings.dTempo / 2; // 8分音符の速さ
+  const q = 60 / settings.dTempo;
+  const step = q / 6; // 速めに流す(4分音符の 1/6)
   notes.forEach((n, i) => {
     const last = i === notes.length - 1;
-    tone(keyFreq(key, n), t0 + i * step, last ? step * 3 : step * 0.95, 0.2);
+    tone(keyFreq(key, n), t0 + i * step, last ? q : step * 0.95, 0.2);
   });
-  return t0 + step * (notes.length + 3);
+  return t0 + step * (notes.length - 1) + q + 0.3;
 }
 function playTonic(startAt) {
   const c = ctx();
