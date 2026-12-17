@@ -255,9 +255,9 @@
       </div>
       <div><span class="label">はじめに</span>
         <span class="seg" id="dCueSeg">
-          <button data-v="tonic" class="on">主和音(入試形式)</button>
-          <button data-v="scale">音階+主和音</button>
+          <button data-v="cadscale" class="on">カデンツ+音階</button>
           <button data-v="cadence">カデンツ</button>
+          <button data-v="tonic">主和音(入試形式)</button>
         </span>
       </div>
       <div><span class="label">最初の音</span>
@@ -318,7 +318,7 @@
       <kbd>si</kbd>/<kbd>shi</kbd>/<kbd>ti</kbd> シ　<kbd>so</kbd> ソ　<kbd>do</kbd> ド　<kbd>fa</kbd> ファ　<kbd>mi</kbd> ミ　<kbd>ra</kbd>/<kbd>la</kbd> ラ　<kbd>re</kbd> レ</p>
     <p data-help="fudoku">蛇モードは、隣り合う音から「蛇の幅」で選んだ度数の音で上下に連なって出題されます(固定はその度数だけ、「〜まで」は2度からその度数まで)。ハ音記号は、ドの位置がアルト(第3線)・テノール(第4線)・ソプラノ(第1線)になります。<kbd>Esc</kbd> で中断します。</p>
     <p data-help="chord" hidden>ハ長調の和音が10個出題されます。和音の音を<b>下の音から順に</b>入力してください(例: C → ド・ミ・ソ、G7 → ソ・シ・レ・ファ)。「転回形も」にすると C/E(第1転回形 → ミ・ソ・ド)のように最低音が / のあとに書かれた和音も出ます。「楽譜を見て」は五線に書かれた和音を下から読みます。主要三和音は C・F・G・G7(I・IV・V・V7)です。</p>
-    <p data-help="choon" hidden>スタートすると、まず主和音が鳴り(音大入試の形式。「音階+主和音」にすると先に音階を上下に、「カデンツ」にすると長調 I–IV–V7–I、短調 i–iv–V7–i)、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。「音階を聴く」で主音からの音階、<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは「4分音符」「2分まじり」「付点まじり」から選べ、最後は全音符です(リズムは書いた音に自動で付きます)。短調は和声的短音階で、導音には臨時記号が付きます。</p>
+    <p data-help="choon" hidden>スタートすると、まず調の和音(長調 I–IV–V7–I、短調 i–iv–V7–i)と速い音階(上行・下行)が鳴り(「カデンツ」は和音だけ、「主和音」は音大入試の形式で主和音だけ)、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。「音階を聴く」で主音からの音階、<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは「4分音符」「2分まじり」「付点まじり」から選べ、最後は全音符です(リズムは書いた音に自動で付きます)。短調は和声的短音階で、導音には臨時記号が付きます。</p>
   </div>
 </main>
 
@@ -575,7 +575,7 @@ const settings = {
   // コード構成音
   cType: 'name', cSet: 'primary', cInv: 'root',
   // 聴音
-  dBars: 4, dRhythm: 'q', dScale: 'major', dKey: 'C', dMinorKey: 'Am', dTempo: 76, dGiven: true, dCue: 'tonic',
+  dBars: 4, dRhythm: 'q', dScale: 'major', dKey: 'C', dMinorKey: 'Am', dTempo: 76, dGiven: true, dCue: 'cadscale',
 };
 const $ = id => document.getElementById(id);
 const store = {
@@ -1035,7 +1035,7 @@ const dGame = { state: 'idle', key: KEYS.C, bars: 4, rhythm: [], melody: [], wri
 // 音大入試の旋律聴音は、主和音を1回弾いてから旋律を弾く形が一般的
 function playCue(startAt) {
   if (settings.dCue === 'cadence') return playCadence(startAt);
-  if (settings.dCue === 'scale') return playTonic(playScale(startAt));
+  if (settings.dCue === 'cadscale') return playScale(playCadence(startAt));
   return playTonic(startAt);
 }
 // 音階: 主音から1オクターブ上がって下りる(ドレミファソラシド・ドシラソファミレド)。短調は和声的短音階
