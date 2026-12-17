@@ -256,6 +256,7 @@
       <div><span class="label">はじめに</span>
         <span class="seg" id="dCueSeg">
           <button data-v="tonic" class="on">主和音(入試形式)</button>
+          <button data-v="scale">音階+主和音</button>
           <button data-v="cadence">カデンツ</button>
         </span>
       </div>
@@ -276,6 +277,7 @@
     <div class="board"><svg id="choonScore" viewBox="0 0 650 130" role="img" aria-label="聴音の五線"></svg></div>
     <div class="actions">
       <button class="sec" id="dKeyBtn" disabled>調を聴く</button>
+      <button class="sec" id="dScaleBtn" disabled>音階を聴く</button>
       <button class="sec" id="dMelBtn" disabled>旋律を聴く (Space)</button>
       <button class="sec" id="dBackBtn" disabled>1音消す</button>
       <button class="sec" id="dUpBtn" disabled>オクターブ↑</button>
@@ -316,7 +318,7 @@
       <kbd>si</kbd>/<kbd>shi</kbd>/<kbd>ti</kbd> シ　<kbd>so</kbd> ソ　<kbd>do</kbd> ド　<kbd>fa</kbd> ファ　<kbd>mi</kbd> ミ　<kbd>ra</kbd>/<kbd>la</kbd> ラ　<kbd>re</kbd> レ</p>
     <p data-help="fudoku">蛇モードは、隣り合う音から「蛇の幅」で選んだ度数の音で上下に連なって出題されます(固定はその度数だけ、「〜まで」は2度からその度数まで)。ハ音記号は、ドの位置がアルト(第3線)・テノール(第4線)・ソプラノ(第1線)になります。<kbd>Esc</kbd> で中断します。</p>
     <p data-help="chord" hidden>ハ長調の和音が10個出題されます。和音の音を<b>下の音から順に</b>入力してください(例: C → ド・ミ・ソ、G7 → ソ・シ・レ・ファ)。「転回形も」にすると C/E(第1転回形 → ミ・ソ・ド)のように最低音が / のあとに書かれた和音も出ます。「楽譜を見て」は五線に書かれた和音を下から読みます。主要三和音は C・F・G・G7(I・IV・V・V7)です。</p>
-    <p data-help="choon" hidden>スタートすると、まず主和音が鳴り(音大入試の形式。「カデンツ」にすると長調 I–IV–V7–I、短調 i–iv–V7–i)、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは「4分音符」「2分まじり」「付点まじり」から選べ、最後は全音符です(リズムは書いた音に自動で付きます)。短調は和声的短音階で、導音には臨時記号が付きます。</p>
+    <p data-help="choon" hidden>スタートすると、まず主和音が鳴り(音大入試の形式。「音階+主和音」にすると先に音階を上下に、「カデンツ」にすると長調 I–IV–V7–I、短調 i–iv–V7–i)、そのあと旋律が流れます。聴こえた音を順番に入力すると五線に書かれていきます(オクターブは前の音に近いほうに自動で置き、<kbd>↑</kbd><kbd>↓</kbd>で直せます)。「音階を聴く」で主音からの音階、<kbd>Space</kbd> で旋律をもう一度、<kbd>Backspace</kbd> で1音消す、全部書けたら <kbd>Enter</kbd> で答え合わせです。リズムは「4分音符」「2分まじり」「付点まじり」から選べ、最後は全音符です(リズムは書いた音に自動で付きます)。短調は和声的短音階で、導音には臨時記号が付きます。</p>
   </div>
 </main>
 
@@ -1031,7 +1033,25 @@ const dGame = { state: 'idle', key: KEYS.C, bars: 4, rhythm: [], melody: [], wri
 
 // 再生: 調(主和音 / 長調 I–IV–V7–I・短調 i–iv–V7–i のカデンツ) と 旋律
 // 音大入試の旋律聴音は、主和音を1回弾いてから旋律を弾く形が一般的
-function playCue(startAt) { return settings.dCue === 'cadence' ? playCadence(startAt) : playTonic(startAt); }
+function playCue(startAt) {
+  if (settings.dCue === 'cadence') return playCadence(startAt);
+  if (settings.dCue === 'scale') return playTonic(playScale(startAt));
+  return playTonic(startAt);
+}
+// 音階: 主音から1オクターブ上がって下りる(ドレミファソラシド・ドシラソファミレド)。短調は和声的短音階
+function playScale(startAt) {
+  const c = ctx();
+  const t0 = startAt ?? c.currentTime + 0.05;
+  const key = dGame.key;
+  const base = keyMidi(key, key.tonic) > 67 ? key.tonic - 7 : key.tonic;
+  const notes = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0].map(d => base + d);
+  const step = 60 / settings.dTempo / 2; // 8分音符の速さ
+  notes.forEach((n, i) => {
+    const last = i === notes.length - 1;
+    tone(keyFreq(key, n), t0 + i * step, last ? step * 3 : step * 0.95, 0.2);
+  });
+  return t0 + step * (notes.length + 3);
+}
 function playTonic(startAt) {
   const c = ctx();
   const t0 = startAt ?? c.currentTime + 0.05;
@@ -1092,6 +1112,7 @@ function dStart() {
 }
 
 function dReplay() { if (dGame.state === 'idle') return; stopAllSound(); playMelody(); dUpdate(); }
+function dScalePlay() { if (dGame.state === 'idle') return; stopAllSound(); playScale(); }
 function dKeyPlay() { if (dGame.state === 'idle') return; stopAllSound(); playCue(); }
 
 // 入力した音名を、前の音にいちばん近いオクターブに置く(1音目は主音の3度上を基準にする)
@@ -1231,7 +1252,7 @@ function dUpdate() {
   $('dKeyName').textContent = idle ? (sel === 'random' ? (settings.dScale === 'minor' ? '短調' : '長調') + 'はランダム' : KEYS[sel].name) : dGame.key.name;
   $('dProgress').textContent = `${dGame.written.length} / ${N}`;
   $('dPlays').textContent = dGame.plays;
-  $('dKeyBtn').disabled = $('dMelBtn').disabled = idle;
+  $('dKeyBtn').disabled = $('dScaleBtn').disabled = $('dMelBtn').disabled = idle;
   $('dBackBtn').disabled = !writing || dGame.written.length <= dGame.given;
   $('dUpBtn').disabled = $('dDownBtn').disabled = !writing || dGame.written.length <= dGame.given;
   $('dCheckBtn').disabled = !writing || dGame.written.length < dGame.melody.length;
@@ -1322,6 +1343,7 @@ $('startBtn').addEventListener('click', e => { e.target.blur(); newProblem(); })
 $('cStartBtn').addEventListener('click', e => { e.target.blur(); cStart(); });
 $('dStartBtn').addEventListener('click', e => { e.target.blur(); dStart(); });
 $('dKeyBtn').addEventListener('click', e => { e.target.blur(); dKeyPlay(); });
+$('dScaleBtn').addEventListener('click', e => { e.target.blur(); dScalePlay(); });
 $('dMelBtn').addEventListener('click', e => { e.target.blur(); dReplay(); });
 $('dBackBtn').addEventListener('click', e => { e.target.blur(); dBack(); });
 $('dUpBtn').addEventListener('click', e => { e.target.blur(); dOctave(1); });
