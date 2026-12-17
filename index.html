@@ -262,8 +262,8 @@
       </div>
       <div><span class="label">最初の音</span>
         <span class="seg" id="dGivenSeg">
-          <button data-v="on" class="on">教える</button>
-          <button data-v="off">教えない</button>
+          <button data-v="on">教える</button>
+          <button data-v="off" class="on">教えない</button>
         </span>
       </div>
       <button class="primary" id="dStartBtn">スタート (Enter)</button>
@@ -575,7 +575,7 @@ const settings = {
   // コード構成音
   cType: 'name', cSet: 'primary', cInv: 'root',
   // 聴音
-  dBars: 4, dRhythm: 'q', dScale: 'major', dKey: 'C', dMinorKey: 'Am', dTempo: 76, dGiven: true, dCue: 'cadscale',
+  dBars: 4, dRhythm: 'q', dScale: 'major', dKey: 'C', dMinorKey: 'Am', dTempo: 76, dGiven: false, dCue: 'cadscale',
 };
 const $ = id => document.getElementById(id);
 const store = {
